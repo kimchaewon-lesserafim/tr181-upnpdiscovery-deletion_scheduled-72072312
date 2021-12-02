@@ -1,34 +1,82 @@
 import "mod-dmext.so";
 
 %define {
+    /**
+     * Information about Coworker.
+     * @version 1.0
+     */
     mib Coworker {
+        /**
+         * Department of coworker.
+         * @version 1.0
+         */
         string Department = "" {
             on action validate call check_maximum_length 64;
         }
+
+        /**
+         * Team of coworker.
+         * @version 1.0
+         */
         string Team = "" {
             on action validate call check_maximum_length 64;
         }
     }
 
+    /**
+     * Information about Family.
+     * @version 1.0
+     */
     mib Family {
+        /**
+         * Relation with family member.
+         * Enumeration of: "", "Sinbling", "Parent", "Grandparent", "Uncle", "Aunt"
+         * @version 1.0
+         */
         string Relation = "" {
             on action validate call check_enum
                 [ "", "Sinbling", "Parent", "Grandparent", "Uncle", "Aunt" ];
         }
+
+        /**
+         * Date of birth of family member.
+         * @version 1.0
+         */
         datetime Birthday;
     }
 
+    /**
+     * Information about Business.
+     * @version 1.0
+     */
     mib Business {
+        /**
+         * Name of company.
+         * @version 1.0
+         */
         string Company = "" {
             on action validate call check_maximum_length 64;
         }
+
+        /**
+         * Website of company.
+         * @version 1.0
+         */
         string Website = "" {
             on action validate call check_maximum_length 100;
             on action validate call matches_regexp "^w{3}\.[[:graph:]]+\.[[:graph:]]{2,4}$";
         }
     }
 
+    /**
+     * Information about Friend.
+     * @version 1.0
+     */
     mib Friend {
+        /**
+         * Hobbies of friend.
+         * @version 1.0
+         */
         csv_string Hobbies = "";
     }
 }

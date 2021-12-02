@@ -1,4 +1,6 @@
 %config {
+    name = "phonebook";
+
     // main files
     definition_file = "${name}_definition.odl";
     mibs_file = "${name}_mibs.odl";

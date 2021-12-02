@@ -1,8 +1,33 @@
 %define {
+    /**
+     * Phonebook consists of contacts.
+     * @version 1.0
+     */
     object Phonebook {
+        /**
+         * List of contacts.
+         * @version 1.0
+         */
         object Contact[] {
+            counted with ContactNumberOfEntries;
+
+            /**
+             * First name of contact.
+             * @version 1.0
+             */
             string FirstName;
+
+            /**
+             * Surname of contact.
+             * @version 1.0
+             */
             string LastName;
+
+            /**
+             * Relationship with contact.
+             * Enumeration of: Unknown, Family, Coworker, Business, Friend
+             * @version 1.0
+             */
             string Type = "Unknown" {
                 on action validate call check_enum
                     ["Unknown", "Family", "Coworker", "Business", "Friend"];

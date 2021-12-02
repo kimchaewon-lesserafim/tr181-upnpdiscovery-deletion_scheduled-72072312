@@ -10,8 +10,10 @@ TARGET_SO = $(OBJDIR)/$(COMPONENT).so
 # directories
 # source directories
 SRCDIR = .
+INCDIR_PUB =
 INCDIR_PRIV = ../include_priv
-INCDIRS = $(INCDIR_PRIV)
+INCDIRS = $(INCDIR_PUB) $(INCDIR_PRIV) \
+          $(if $(STAGINGDIR), $(STAGINGDIR)/include) $(if $(STAGINGDIR), $(STAGINGDIR)/usr/include)
 STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L$(STAGINGDIR)/usr/lib)
 
 SOURCES = $(wildcard $(SRCDIR)/*.c)
@@ -20,8 +22,8 @@ OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 # compilation and linking flags
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wshadow \
-          -Wwrite-strings -Wredundant-decls -Wmissing-include-dirs \
-		  -Wpedantic -Wmissing-declarations -Wno-attributes \
+          -Wwrite-strings -Wredundant-decls \
+		  -Wmissing-declarations -Wno-attributes \
 		  -Wno-format-nonliteral \
 		  -fPIC -g3 $(addprefix -I ,$(INCDIRS))
 
@@ -31,7 +33,7 @@ else
 	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
 endif
 
-LDFLAGS += -shared -fPIC \
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC \
            -lamxc -lamxp -lamxd -lamxo
 
 # targets
