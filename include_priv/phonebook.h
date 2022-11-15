@@ -69,15 +69,13 @@ extern "C"
 #include <stdint.h>
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxo/amxo.h>
 
-#define UNUSED __attribute__((unused))
-#define PRIVATE __attribute__ ((visibility("hidden")))
-
-amxd_dm_t* PRIVATE phonebook_get_dm(void);
+amxd_dm_t * PRIVATE phonebook_get_dm(void);
 
 #ifdef __cplusplus
 }

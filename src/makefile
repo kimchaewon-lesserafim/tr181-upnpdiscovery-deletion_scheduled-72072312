@@ -23,9 +23,9 @@ OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wshadow \
           -Wwrite-strings -Wredundant-decls \
-		  -Wmissing-declarations -Wno-attributes \
-		  -Wno-format-nonliteral \
-		  -fPIC -g3 $(addprefix -I ,$(INCDIRS))
+          -Wmissing-declarations -Wno-attributes \
+          -Wno-format-nonliteral \
+          -fPIC -g3 $(addprefix -I ,$(INCDIRS))
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
