@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.1.0) unstable; urgency=medium
+
+  * - [prpl][tr181-upnpdiscovery] UPnP.Discovery and UPnP.Description are not implemented
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 29 Mar 2023 06:26:16 +0000
+
 tr181-upnpdiscovery (0.0.0) unstable; urgency=medium
 
   * Initial version
