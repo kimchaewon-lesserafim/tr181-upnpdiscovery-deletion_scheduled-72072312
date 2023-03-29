@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,27 +60,26 @@
 **
 ****************************************************************************/
 
-#include "phonebook.h"
-#include "dm_phonebook.h"
+#ifndef __COMMON_MOCK_H__
+#define __COMMON_MOCK_H__
 
-static amxd_dm_t* phonebook_dm = NULL;
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxo/amxo.h>
+#include <amxb/amxb_register.h>
+#include <amxb/amxb_be.h>
+#include <amxb/amxb_connect.h>
 
-amxd_dm_t* phonebook_get_dm(void) {
-    return phonebook_dm;
-}
+// dummy backend functions
+int test_register_dummy_be(void);
+int test_unregister_dummy_be(void);
+void connection_read(UNUSED int fd, UNUSED void* priv);
 
-int _phonebook_main(int reason,
-                    amxd_dm_t* dm,
-                    UNUSED amxo_parser_t* parser) {
+void test_init_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser);
+void test_clean_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser);
 
-    switch(reason) {
-    case 0:     // START
-        phonebook_dm = dm;
-        break;
-    case 1:     // STOP
-        phonebook_dm = NULL;
-        break;
-    }
+void handle_events(void);
 
-    return 0;
-}
+#endif // __COMMON_MOCK_H__

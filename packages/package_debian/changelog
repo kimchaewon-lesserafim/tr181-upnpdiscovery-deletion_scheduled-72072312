@@ -1,6 +1,5 @@
-my-new-component (0.0.0) unstable; urgency=medium
+tr181-upnpdiscovery (0.0.0) unstable; urgency=medium
 
-  * Initial release
+  * Initial version
 
- -- DE HERDT peter <peter.deherdt01@gmail.com>  Sat, 19 Oct 2019 16:29:17 +0100
- 
+ -- Theo-Paul Bodin <theo-paul.bodin_ext@softathome.com>  Thu, 23 Mar 2023 15:10:30 +0000

@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,26 +60,12 @@
 **
 ****************************************************************************/
 
-#if !defined(__DM_PHONEBOOK_H__)
-#define __DM_PHONEBOOK_H__
+#ifndef __TEST_START_STOP_H__
+#define __TEST_START_STOP_H__
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+int test_setup(void** state);
+int test_teardown(void** state);
 
-void _contact_added(const char* const sig_name,
-                    const amxc_var_t* const data,
-                    void* const priv);
+void test_libupnp_cb_empty_event(void** state);
 
-void _contact_type_changed(const char* const sig_name,
-                           const amxc_var_t* const data,
-                           void* const priv);
-
-int _phonebook_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
-
-#ifdef __cplusplus
-}
-#endif
-
-#endif // __DM_PHONEBOOK_H__
+#endif // __TEST_START_STOP_H__

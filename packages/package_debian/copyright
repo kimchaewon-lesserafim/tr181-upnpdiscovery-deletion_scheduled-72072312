@@ -1,9 +1,9 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: libamxc
-Source: https://gitlab.com/soft.at.home/ambiorix/libraries/libamxc
+Upstream-Name: tr181-upnpdiscovery
+Source: https://gitlab.com/soft.at.home/plugins/tr181-upnpdiscovery
 
 Files: *
-Copyright: 2020 SoftAtHome
+Copyright: 2022 SoftAtHome
 License:  BSD+Patent
 
 License:  BSD+Patent

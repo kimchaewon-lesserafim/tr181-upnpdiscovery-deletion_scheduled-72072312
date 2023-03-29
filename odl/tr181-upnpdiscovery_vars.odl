@@ -1,0 +1,13 @@
+%config {
+    %global lo = "Device.IP.Interface.1.";
+    %global wan = "Device.IP.Interface.2.";
+    %global lan = "Device.IP.Interface.3.";
+    %global guest = "Device.IP.Interface.4.";
+    %global lcm = "Device.IP.Interface.5.";
+
+    %global modules = {
+        fw-directory = "/usr/lib/amx/modules",
+        fw-controller = "mod-fw-amx"
+    };
+
+}

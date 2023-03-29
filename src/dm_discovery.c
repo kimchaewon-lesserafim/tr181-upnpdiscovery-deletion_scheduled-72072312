@@ -1,0 +1,276 @@
+/****************************************************************************
+**
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+
+#include <string.h>
+#include <stdlib.h>
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+#include "tr181-upnpdiscovery.h"
+#include "tr181-discovery.h"
+
+#define ME "dm-disc"
+
+static char* discovery_service_get_uuid_from_usn(amxd_object_t* service) {
+    char* uuid = NULL;
+    const char* usn = GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL);
+
+    when_str_empty(usn, exit);
+    when_false(strlen(usn) >= (strlen(UUID_LABEL) + UUID_LEN), exit);
+    when_null(strstr(usn, UUID_LABEL), exit);
+    uuid = malloc(sizeof(*uuid) * (UUID_LEN + 1));
+    when_null(uuid, exit);
+    strncpy(uuid, strstr(usn, UUID_LABEL) + strlen(UUID_LABEL), 36);
+    uuid[UUID_LEN] = '\0';
+exit:
+    return uuid;
+}
+
+static int discovery_service_update_parent_path(amxd_object_t* service) {
+    int rv = -1;
+    amxd_object_t* parent = NULL;
+    char* service_uuid;
+    char* parent_path = NULL;
+
+    service_uuid = discovery_service_get_uuid_from_usn(service);
+    when_null(service_uuid, exit);
+    parent = upnp_disc_get_item_by_key(amxd_dm_findf(get_dm(), UPNP_DISCOVERY_DEVICE_OBJ_PATH), service_uuid, "UUID");
+    if(!parent) {
+        parent = upnp_disc_get_item_by_key(amxd_dm_findf(get_dm(), UPNP_DISCOVERY_ROOTDEVICE_OBJ_PATH), service_uuid, "UUID");
+    }
+    when_null(parent, exit);
+    parent_path = amxd_object_get_path(parent, AMXD_OBJECT_INDEXED);
+    when_failed(amxd_object_set_cstring_t(service, "ParentDevice", parent_path), exit);
+    rv = 0;
+exit:
+    free(parent_path);
+    free(service_uuid);
+    return rv;
+}
+
+static void upnp_discovery_lease_expired(UNUSED amxp_timer_t* timer, void* priv) {
+    amxd_object_t* object = (amxd_object_t*) priv;
+
+    amxd_object_set_cstring_t(object, "Status", "LeaseExpired");
+    SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery item lease has expired", GET_CHAR(amxd_object_get_param_value(object, "USN"), NULL));
+}
+
+static void upnp_discovery_item_start_lease_timer(amxd_object_t* item, int64_t diff_sec) {
+    upnp_discovery_item_t* data = (upnp_discovery_item_t*) item->priv;
+
+    when_null_trace(data, exit, ERROR, "Trying to start a lease timer for an uninitialized object");
+    if(data->lease == NULL) {
+        amxp_timer_new(&data->lease, upnp_discovery_lease_expired, item);
+    }
+    amxp_timer_start(data->lease, diff_sec * 1000);
+    SAH_TRACEZ_INFO(ME, "%s: UPnP Discovery item lease timer has started", GET_CHAR(amxd_object_get_param_value(item, "USN"), NULL));
+exit:
+    return;
+}
+
+static void upnp_discovery_item_start_lease(amxd_object_t* item) {
+    amxc_ts_t now;
+    amxc_ts_t* last_update;
+
+    last_update = amxc_var_dyncast(amxc_ts_t, amxd_object_get_param_value(item, "LastUpdate"));
+    when_null_trace(last_update, exit, ERROR, "%s: LastUpdate is NULL", GET_CHAR(amxd_object_get_param_value(item, "USN"), NULL));
+    last_update->sec += GET_UINT32(amxd_object_get_param_value(item, "LeaseTime"), NULL);
+    amxc_ts_now(&now);
+    switch(amxc_ts_compare(&now, last_update)) {
+    case 1:
+        amxd_object_set_cstring_t(item, "Status", "LeaseExpired");
+        break;
+    case -1:
+        upnp_discovery_item_start_lease_timer(item, last_update->sec - now.sec);
+        break;
+    case 0:
+    default:
+        SAH_TRACEZ_ERROR(ME, "Time manipulation LastUpdate + LeaseTime failed");
+    }
+exit:
+    free(last_update);
+    return;
+}
+
+void upnp_discovery_item_alive(amxd_object_t* item) {
+    amxc_ts_t now;
+
+    when_null(item, exit);
+    amxc_ts_now(&now);
+    amxd_object_set_amxc_ts_t(item, "LastUpdate", &now);
+    if(strcmp(GET_CHAR(amxd_object_get_param_value(item, "Status"), NULL), "LeaseActive") != 0) {
+        SAH_TRACEZ_NOTICE(ME, "%s: Item is back alive", GET_CHAR(amxd_object_get_param_value(item, "USN"), NULL));
+        amxd_object_set_cstring_t(item, "Status", "LeaseActive");
+    }
+    upnp_discovery_item_start_lease_timer(item, GET_UINT32(amxd_object_get_param_value(item, "LeaseTime"), NULL));
+exit:
+    return;
+}
+
+static void upnp_discovery_item_stop_lease_timer(amxd_object_t* item) {
+    upnp_discovery_item_t* data = (upnp_discovery_item_t*) item->priv;
+
+    when_null_trace(data, exit, ERROR, "Trying to stop a lease timer for an uninitialized object");
+    if(data->lease != NULL) {
+        amxp_timer_stop(data->lease);
+    }
+    SAH_TRACEZ_INFO(ME, "%s: UPnP Discovery item lease timer has been stopped", GET_CHAR(amxd_object_get_param_value(item, "USN"), NULL));
+exit:
+    return;
+}
+
+void upnp_discovery_item_byebye(amxd_object_t* item) {
+    amxc_ts_t now;
+
+    when_null(item, exit);
+    SAH_TRACEZ_NOTICE(ME, "%s: Byebye Received", GET_CHAR(amxd_object_get_param_value(item, "USN"), NULL));
+    amxc_ts_now(&now);
+    amxd_object_set_amxc_ts_t(item, "LastUpdate", &now);
+    amxd_object_set_cstring_t(item, "Status", "ByebyeReceived");
+    upnp_discovery_item_stop_lease_timer(item);
+exit:
+    return;
+}
+
+upnp_discovery_item_t* upnp_discovery_item_new(void) {
+    upnp_discovery_item_t* item = NULL;
+
+    item = malloc(sizeof(*item));
+    if(item) {
+        memset(item, 0, sizeof(*item));
+    }
+    return item;
+}
+
+void upnp_discovery_item_delete(amxd_object_t* object) {
+    upnp_discovery_item_t* item = NULL;
+
+    when_null(object, exit);
+    when_null(object->priv, exit);
+    item = (upnp_discovery_item_t*) object->priv;
+    if(item->lease) {
+        amxp_timer_delete(&item->lease);
+    }
+    free(item);
+    object->priv = NULL;
+exit:
+    return;
+}
+
+
+amxd_status_t _dm_discovery_item_destroyed(amxd_object_t* object,
+                                           UNUSED amxd_param_t* param,
+                                           amxd_action_t reason,
+                                           UNUSED const amxc_var_t* const args,
+                                           amxc_var_t* const retval,
+                                           UNUSED void* priv) {
+    amxd_status_t status = amxd_status_ok;
+
+    if(reason != action_object_destroy) {
+        status = amxd_status_function_not_implemented;
+        goto leave;
+    }
+    upnp_discovery_item_delete(object);
+    amxc_var_clean(retval);
+leave:
+    return status;
+}
+
+void upnp_discovery_service_added(amxd_object_t* service) {
+    when_not_null(service->priv, exit);
+    service->priv = upnp_discovery_item_new();
+    when_null(service->priv, exit);
+    if(discovery_service_update_parent_path(service)) {
+        SAH_TRACEZ_ERROR(ME, "Service parent device couldn't be found (%s)", GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL));
+    }
+    upnp_discovery_item_start_lease(service);
+exit:
+    return;
+}
+
+void _upnp_discovery_service_added(UNUSED const char* const sig_name,
+                                   const amxc_var_t* const data,
+                                   UNUSED void* const priv) {
+    amxd_object_t* service = NULL;
+
+    service = amxd_dm_findf(get_dm(), "%s%d.", GET_CHAR(data, "object"), GET_UINT32(data, "index"));
+    SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery service has been added", GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL));
+    upnp_discovery_service_added(service);
+}
+
+void upnp_discovery_device_added(amxd_object_t* device) {
+    when_not_null(device->priv, exit);
+    device->priv = upnp_discovery_item_new();
+    when_null(device->priv, exit);
+    upnp_discovery_item_start_lease(device);
+exit:
+    return;
+}
+
+void _upnp_discovery_device_added(UNUSED const char* const sig_name,
+                                  const amxc_var_t* const data,
+                                  UNUSED void* const priv) {
+    amxd_object_t* device = NULL;
+
+    device = amxd_dm_findf(get_dm(), "%s%d.", GET_CHAR(data, "object"), GET_UINT32(data, "index"));
+    SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery device has been added", GET_CHAR(amxd_object_get_param_value(device, "USN"), NULL));
+    upnp_discovery_device_added(device);
+}

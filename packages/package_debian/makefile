@@ -12,8 +12,9 @@ ARCHITECTURE = $(shell dpkg-architecture | grep DEB_TARGET_ARCH= | cut -d'=' -f2
 
 PACKAGE_DEB = $(COMPONENT)_$(VERSION)_$(ARCHITECTURE).deb
 
-AFLAGS = -d -k --fixperms --test --description="Generic C-implemnentation of data containers" \
-         --version="$(VERSION)" --target="$(ARCHITECTURE)" -g -v
+AFLAGS = -d -k --fixperms --test \
+		 --description="upnp discovery manager" \
+		 --version="$(VERSION)" --target="$(ARCHITECTURE)" -g -v
 
 # helper functions - used in multiple targets
 # 1 - destination dir

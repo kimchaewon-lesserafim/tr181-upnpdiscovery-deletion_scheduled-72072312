@@ -1,0 +1,47 @@
+%config {
+    name = "tr181-upnpdiscovery";
+    storage-type = "odl";
+    storage-path = "${rw_data_path}/${name}";
+
+    system-signals = [ 17 ]; // enable SIGCHILD
+
+    import-dbg = false;
+    odl = {
+        dm-load = true,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "defaults.d/",
+        directory = "${storage-path}/odl"
+    };
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+
+    trace-zones = {
+        "upnpdiscovery" = 200,
+        "disc" = 200,
+        "dm-disc" = 200
+    };
+}
+
+requires "UPnP.";
+requires "Firewall.";
+
+import "${name}.so" as "${name}";
+
+#include "mod_sahtrace.odl";
+include "${name}_definition.odl";
+include "${name}_vars.odl";
+include "tr181-upnpdescription_definition.odl";
+
+%define {
+    entry-point "${name}".main;
+}
+
+%populate {
+    //on event "*" call print_event;
+    on event "app:start" call app_start;
+}

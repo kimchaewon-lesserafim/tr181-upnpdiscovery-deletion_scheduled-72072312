@@ -1,0 +1,273 @@
+%define {
+
+    /**
+        * UPnP [UPnP-DAv1] SSDP discovered root devices, embedded devices and embedded services.
+        * The CPE MAY, but need not, retain some or all of the information in this object across reboots.
+        * @version 2.0
+        */
+    object UPnPDiscovery {
+        /**
+            UPnP root device table. This table contains an entry for each UPnP root device that has been discovered via SSDP.
+            At most one entry in this table can exist with a given value for UUID.
+            @version 2.0
+        */
+        object RootDevice[] {
+            counted with RootDeviceNumberOfEntries;
+            on action destroy call dm_discovery_item_destroyed;
+
+            /**
+                The status of the UPnP root device. Enumeration of:
+                   LeaseActive (Device is active and UPnP lease has not expired)
+                   LeaseExpired (Device is inactive because UPnP lease has expired)
+                   ByebyeReceived (Device is inactive because byebye message was received)
+                The ability to list inactive UPnP root devices is OPTIONAL. The length of time an inactive device remains listed in this table is a local matter to the CPE.
+                @version 2.0
+            */
+            %read-only string Status {
+                default "LeaseActive";
+                on action validate call check_enum
+                    ["LeaseActive", "LeaseExpired", "ByebyeReceived"];
+            }
+
+            /**
+                This UPnP root device's UUID (Universally Unique IDentifier) [RFC4122], extracted from any of its USN (Unique Service Name) headers. This is a 36-byte string that uniquely identifies the device, the following is an example:
+                    02c29d2a-dbfd-2d91-99c9-306d537e9856
+                    [0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}
+                @version 2.0
+            */
+            %unique %key string UUID {
+                on action validate call check_maximum_length 36;
+            }
+
+            /**
+                The value of the USN (Unique Service Name) header for this UPnP root device. Three discovery messages are sent for root devices, and this SHOULD be the value of the USN header of the following form:
+                    uuid:device-UUID::urn:domain-name:device:deviceType:v
+                SSDP is an unreliable protocol and it is possible that no discovery message containing the USN header of the above form was ever received. If so, one of the other two forms MAY be used:
+                    uuid:device-UUID::upnp:rootdevice
+                    uuid:device-UUID (for root device UUID)
+                @version 2.0
+            */
+            string USN {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+ 	            The UPnP root device lease time in seconds, extracted from the CACHE-CONTROL header.
+                @version 2.0
+            */
+            uint32 LeaseTime = 0;
+
+            /**
+                The value of the LOCATION header for this UPnP root device, which is the [URL] of the root device's DDD (Device Description Document).
+                @version 2.0
+            */
+            string Location {
+                default "";
+                on action validate call check_maximum_length 2048;
+            }
+
+            /**
+                The value of the SERVER header for this UPnP root device, which is a string of the following form:
+                    OS/version UPnP/udaversion product/version
+                where UPnP is a literal string, udaversion is the version of the UPnP Device Architecture.
+                @version 2.0
+            */
+            string Server {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+                Comma-separated list (maximum number of characters 1024) of strings (maximum number of characters 256). Indicates the full path names of all Host table entries, whether active or inactive, that correspond to this UPnP root device.
+                As such entries are added to or removed from the Host tables, the value of this parameter MUST be updated accordingly.
+                @version 2.0
+            */
+            csv_string Host = "";
+
+            /**
+                The date and time at which the last advertisement from this RootDevice was received.
+                @version 2.6
+            */
+            datetime LastUpdate;
+
+        }
+        /**
+            UPnP embedded device table. This table contains an entry for each UPnP embedded device that has been discovered via SSDP.
+            At most one entry in this table can exist with a given value for UUID.
+            @version 2.12
+        */
+        object Device[] {
+            counted with DeviceNumberOfEntries;
+            on action destroy call dm_discovery_item_destroyed;
+
+            /**
+                The status of the UPnP embedded device. Enumeration of:
+                    LeaseActive (Device is active and UPnP lease has not expired)
+                    LeaseExpired (Device is inactive because UPnP lease has expired)
+                    ByebyeReceived (Device is inactive because byebye message was received)
+                The ability to list inactive UPnP embedded devices is OPTIONAL. The length of time an inactive device remains listed in this table is a local matter to the CPE.
+                @version 2.0
+            */
+            string Status {
+                default "LeaseActive";
+                on action validate call check_enum
+                    ["LeaseActive", "LeaseExpired", "ByebyeReceived"];
+            }
+
+            /**
+                This UPnP embedded device's UUID (Universally Unique IDentifier) [RFC4122], extracted from any of its USN (Unique Service Name) headers. This is a 36-byte string that uniquely identifies the device, the following is an example:
+                    02c29d2a-dbfd-2d91-99c9-306d537e9856
+                    [0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}
+                @version 2.0
+            */
+            %unique %key string UUID {
+                on action validate call check_maximum_length 36;
+            }
+
+            /**
+                The value of the USN (Unique Service Name) header for this UPnP embedded device. Two discovery messages are sent for embedded devices, and this SHOULD be the value of the USN header of the following form:
+                    uuid:device-UUID::urn:domain-name:device:deviceType:v
+                SSDP is an unreliable protocol and it is possible that no discovery message containing the USN header of the above form was ever received. If so, the other form MAY be used:
+                    uuid:device-UUID
+                @version 2.0
+            */
+            string USN {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+ 	            The UPnP embedded device lease time in seconds, extracted from the CACHE-CONTROL header.
+                @version 2.0
+            */
+            uint32 LeaseTime = 0;
+
+            /**
+                 	The value of the LOCATION header for this UPnP embedded device, which is the [URL] of the root device's DDD (Device Description Document).
+                @version 2.0
+            */
+            string Location {
+                default "";
+                on action validate call check_maximum_length 2048;
+            }
+
+            /**
+                The value of the SERVER header for this UPnP embedded device, which is a string of the following form:
+                    OS/version UPnP/udaversion product/version
+                where UPnP is a literal string, udaversion is the version of the UPnP Device Architecture.
+                @version 2.0
+            */
+            string Server {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+                Comma-separated list (maximum number of characters 1024) of strings (maximum number of characters 256). Indicates the full path names of all Host table entries, whether active or inactive, that correspond to this UPnP embedded device.
+                As such entries are added to or removed from the Host tables, the value of this parameter MUST be updated accordingly.
+                @version 2.0
+            */
+            csv_string Host = "";
+
+            /**
+                The date and time at which the last advertisement from this Device was received.
+                @version 2.6
+            */
+            datetime LastUpdate;
+        }
+
+        /**
+            UPnP embedded service table. This table contains an entry for each UPnP embedded service that has been discovered via SSDP.
+            At most one entry in this table can exist with a given value for USN.
+            @version 2.12
+        */
+        object Service[] {
+            counted with ServiceNumberOfEntries;
+            on action destroy call dm_discovery_item_destroyed;
+
+            /**
+                The status of the UPnP embedded device. Enumeration of:
+                    LeaseActive (Device is active and UPnP lease has not expired)
+                    LeaseExpired (Device is inactive because UPnP lease has expired)
+                    ByebyeReceived (Device is inactive because byebye message was received)
+                The ability to list inactive UPnP embedded devices is OPTIONAL. The length of time an inactive device remains listed in this table is a local matter to the CPE.
+                @version 2.0
+            */
+            string Status {
+                default "LeaseActive";
+                on action validate call check_enum
+                    ["LeaseActive", "LeaseExpired", "ByebyeReceived"];
+            }
+
+            /**
+                The value of the USN (Unique Service Name) header for this UPnP embedded service. This is of the following form:
+                    uuid:device-UUID::urn:domain-name:service:serviceType:v
+                @version 2.0
+            */
+            %unique %key string USN {
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+ 	            The UPnP embedded device lease time in seconds, extracted from the CACHE-CONTROL header.
+                @version 2.0
+            */
+            uint32 LeaseTime = 0;
+
+            /**
+                 	The value of the LOCATION header for this UPnP embedded device, which is the [URL] of the root device's DDD (Device Description Document).
+                @version 2.0
+            */
+            string Location {
+                default "";
+                on action validate call check_maximum_length 2048;
+            }
+
+            /**
+                The value of the SERVER header for this UPnP embedded device, which is a string of the following form:
+                    OS/version UPnP/udaversion product/version
+                where UPnP is a literal string, udaversion is the version of the UPnP Device Architecture.
+                @version 2.0
+            */
+            string Server {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+                Comma-separated list (maximum number of characters 1024) of strings (maximum number of characters 256). Indicates the full path names of all Host table entries, whether active or inactive, that correspond to this UPnP embedded device.
+                As such entries are added to or removed from the Host tables, the value of this parameter MUST be updated accordingly.
+                @version 2.0
+            */
+            csv_string Host = "";
+
+            /**
+                The date and time at which the last advertisement from this Device was received.
+                @version 2.6
+            */
+            datetime LastUpdate = "9999-12-31T23:59:59Z";
+
+            /**
+                The value MUST be the Path Name of the RootDevice or Device table entries that embeds this Service.
+                If the referenced object is deleted, the parameter value MUST be set to an empty string.
+                This parameter is populated by extracting the "device-UUID" from the service's USN and matching the value against the root device or embedded device UUID value.
+                @version 2.6
+            */
+            string ParentDevice {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
+        }
+
+    }
+}
+
+%populate {
+    on event "dm:instance-added" call upnp_discovery_service_added
+        filter 'path matches "^UPnPDiscovery\.Service\.$"';
+    on event "dm:instance-added" call upnp_discovery_device_added
+        filter 'path matches "^UPnPDiscovery\.Device\.$"';
+    on event "dm:instance-added" call upnp_discovery_device_added
+        filter 'path matches "^UPnPDiscovery\.RootDevice\.$"';
+}
