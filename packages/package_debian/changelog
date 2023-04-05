@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.1.1) unstable; urgency=medium
+
+  * [prpl][tr181-upnpdiscovery] compile error when compiling without --disable-largefile
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 07:21:58 +0000
+
 tr181-upnpdiscovery (0.1.0) unstable; urgency=medium
 
   * - [prpl][tr181-upnpdiscovery] UPnP.Discovery and UPnP.Description are not implemented
