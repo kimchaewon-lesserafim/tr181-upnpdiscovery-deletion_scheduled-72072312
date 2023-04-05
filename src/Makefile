@@ -27,6 +27,8 @@ CFLAGS += -g -O2 -Wall -Wextra \
           -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
           -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
 
+CFLAGS += -D_FILE_OFFSET_BITS=64
+
 ifeq ($(CC_NAME),g++)
 	CFLAGS += -std=c++2a
 else
