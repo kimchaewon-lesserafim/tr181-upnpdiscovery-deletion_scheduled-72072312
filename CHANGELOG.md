@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.0 - 2023-04-28(11:53:52 +0000)
+
+### Other
+
+- [gmap][UPNPDiscovery] Add UPNP support in gMap
+
 ## Release v0.1.2 - 2023-04-05(10:14:38 +0000)
 
 ### Other

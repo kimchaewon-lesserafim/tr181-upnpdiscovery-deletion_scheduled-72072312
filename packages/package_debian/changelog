@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.2.0) unstable; urgency=medium
+
+  * [gmap][UPNPDiscovery] Add UPNP support in gMap
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Apr 2023 11:53:52 +0000
+
 tr181-upnpdiscovery (0.1.2) unstable; urgency=medium
 
   * [CI] Disable opensourcing component
