@@ -201,6 +201,16 @@
                 default "";
                 on action validate call check_maximum_length 2048;
             }
+            
+            /**
+                This parameter represent the IP address from which device the UPnP DeviceInstance originated from.
+                This paramter is used in gmap to link root upnp devices to the correct network device.
+                @version 2.6
+            */
+            %protected string IPAddress {
+                default "";
+                on action validate call check_maximum_length 256;
+            }
         }
 
         /**
