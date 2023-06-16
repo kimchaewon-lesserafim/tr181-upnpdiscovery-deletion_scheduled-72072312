@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.1 - 2023-06-16(12:34:12 +0000)
+
+### Other
+
+- [upnpdiscovery] Remove the defaults.d requirement from the odl
+
 ## Release v0.2.0 - 2023-04-28(11:53:52 +0000)
 
 ### Other
