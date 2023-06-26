@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.2.3) unstable; urgency=medium
+
+  * [UPnP] Move back firewall SSDP UDP port 1900
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 26 Jun 2023 09:27:26 +0000
+
 tr181-upnpdiscovery (0.2.2) unstable; urgency=medium
 
   * - [prpl][tr181-upnpdiscovery] libupnp initialization fail at boot

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.3 - 2023-06-26(09:27:26 +0000)
+
+### Other
+
+- [UPnP] Move back firewall SSDP UDP port 1900
+
 ## Release v0.2.2 - 2023-06-26(08:58:20 +0000)
 
 ### Fixes
