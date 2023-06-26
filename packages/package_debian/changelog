@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.2.2) unstable; urgency=medium
+
+  * - [prpl][tr181-upnpdiscovery] libupnp initialization fail at boot
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 26 Jun 2023 08:58:20 +0000
+
 tr181-upnpdiscovery (0.2.1) unstable; urgency=medium
 
   * [upnpdiscovery] Remove the defaults.d requirement from the odl
