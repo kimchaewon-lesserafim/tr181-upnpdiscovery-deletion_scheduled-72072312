@@ -116,7 +116,7 @@ static void upnp_discovery_lease_expired(UNUSED amxp_timer_t* timer, void* priv)
 static void upnp_discovery_item_start_lease_timer(amxd_object_t* item, int64_t diff_sec) {
     upnp_discovery_item_t* data = (upnp_discovery_item_t*) item->priv;
 
-    when_null_trace(data, exit, ERROR, "Trying to start a lease timer for an uninitialized object");
+    when_null_trace(data, exit, ERROR, "Trying to start a lease timer for an uninitialized object: %s", GET_CHAR(amxd_object_get_param_value(item, "USN"), NULL));
     if(data->lease == NULL) {
         amxp_timer_new(&data->lease, upnp_discovery_lease_expired, item);
     }

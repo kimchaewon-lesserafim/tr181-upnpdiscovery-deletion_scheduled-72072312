@@ -309,7 +309,6 @@ int upnp_discovery_init(void) {
     when_failed(amxp_sigmngr_add_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE), exit);
     when_failed(amxp_slot_connect(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO, NULL, upnp_disc_info, NULL), exit);
     when_failed(amxp_slot_connect(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE, NULL, upnp_disc_byebye, NULL), exit);
-    when_failed_trace(UpnpInit2(NULL, 0), exit, ERROR, "Couldn't initialize libupnp");
     rv = 0;
 exit:
     return rv;
@@ -323,6 +322,7 @@ int upnp_discovery_cleanup(void) {
     amxp_signal_delete(&sig);
     sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE);
     amxp_signal_delete(&sig);
+    UpnpFinish();
     return 0;
 }
 

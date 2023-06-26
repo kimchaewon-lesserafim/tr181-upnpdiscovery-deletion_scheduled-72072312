@@ -61,6 +61,7 @@
 ****************************************************************************/
 #include <string.h>
 #include <stdlib.h>
+#include <upnp/upnp.h>
 #include <debug/sahtrace_macros.h>
 #include <netmodel/client.h>
 #include <amxc/amxc_macros.h>
@@ -78,7 +79,8 @@ typedef struct {
 } app_t;
 
 static app_t app;
-netmodel_query_t* lan_query;
+static netmodel_query_t* lan_query;
+static bool upnp_initialized = false;
 
 inline amxd_dm_t* get_dm(void) {
     return app.dm;
@@ -161,6 +163,7 @@ static int cleanup(void) {
     destroy_upnp_firewall_rules();
     upnp_discovery_stop();
     upnp_discovery_cleanup();
+    upnp_initialized = false;
     unload_modules();
     netmodel_cleanup();
     app.dm = NULL;
@@ -176,7 +179,14 @@ static void clean_lan_range_it(amxc_llist_it_t* it) {
 
 void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
     lan_range_t* range = NULL;
+    int rv;
 
+    if((upnp_initialized == false) && GETP_CHAR(data, "0.NetDevName")) {
+        rv = UpnpInit2(GETP_CHAR(data, "0.NetDevName"), 0);
+        when_failed_trace(rv, exit, ERROR, "Couldn't initialize libupnp: %d", rv);
+        upnp_initialized = true;
+        upnp_discovery_start();
+    }
     SAH_TRACEZ_INFO(ME, "lan_addr_changed signame: %s", sig_name);
     amxc_llist_clean(get_lan_addrs(), clean_lan_range_it);
     amxc_var_for_each(addr, data) {
@@ -197,6 +207,8 @@ void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void*
             free(range);
         }
     }
+exit:
+    return;
 }
 
 void _app_start(UNUSED const char* const sig_name,
@@ -206,7 +218,6 @@ void _app_start(UNUSED const char* const sig_name,
     load_modules();
     create_upnp_firewall_rules();
     lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
-    upnp_discovery_start();
 }
 
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
