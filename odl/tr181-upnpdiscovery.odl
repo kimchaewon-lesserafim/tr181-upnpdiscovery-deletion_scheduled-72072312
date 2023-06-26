@@ -27,7 +27,6 @@
 }
 
 requires "UPnP.";
-requires "Firewall.";
 
 import "${name}.so" as "${name}";
 

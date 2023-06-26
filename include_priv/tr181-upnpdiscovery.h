@@ -84,8 +84,6 @@ amxd_dm_t* get_dm(void);
 amxo_parser_t* get_parser(void);
 amxc_var_t* get_config(void);
 amxc_llist_t* get_lan_addrs(void);
-void create_upnp_firewall_rules(void);
-void destroy_upnp_firewall_rules(void);
 void lan_addr_changed(const char* sig_name, const amxc_var_t* data, void* priv);
 
 #ifdef __cplusplus

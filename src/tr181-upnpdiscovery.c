@@ -99,51 +99,6 @@ inline amxc_llist_t* get_lan_addrs(void) {
     return app.lan_addrs_list;
 }
 
-static bool load_module(const char* dir, const char* module, const char* controller) {
-    const char* path = NULL;
-    amxc_string_t path_str;
-    int rv = -1;
-
-    amxc_string_init(&path_str, 0);
-
-    when_str_empty(module, exit);
-    when_str_empty(dir, exit);
-
-    amxc_string_setf(&path_str, "%s/%s.so", dir, module);
-    path = amxc_string_get(&path_str, 0);
-
-    SAH_TRACEZ_NOTICE(ME, "Load module[%s] for %s", path, controller);
-
-    rv = amxm_so_open(&app.so, controller, path);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to load module[%s]", path);
-        goto exit;
-    }
-
-exit:
-    amxc_string_clean(&path_str);
-    return rv == 0;
-}
-
-static bool load_firewall_module(void) {
-    const char* module = GETP_CHAR(get_config(), "modules.fw-controller");
-    const char* dir = GETP_CHAR(get_config(), "modules.fw-directory");
-
-    return load_module(dir, module, "fw");
-}
-
-static bool load_modules(void) {
-    bool rv = true;
-
-    rv = load_firewall_module();
-    return rv;
-}
-
-static void unload_modules(void) {
-    app.so = NULL;
-    amxm_close_all();
-}
-
 static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
     int rv = -1;
 
@@ -160,11 +115,10 @@ exit:
 
 static int cleanup(void) {
     netmodel_closeQuery(lan_query);
-    destroy_upnp_firewall_rules();
     upnp_discovery_stop();
     upnp_discovery_cleanup();
     upnp_initialized = false;
-    unload_modules();
+
     netmodel_cleanup();
     app.dm = NULL;
     app.parser = NULL;
@@ -215,8 +169,6 @@ void _app_start(UNUSED const char* const sig_name,
                 UNUSED const amxc_var_t* const data,
                 UNUSED void* const priv) {
     SAH_TRACEZ_NOTICE(ME, "app-start");
-    load_modules();
-    create_upnp_firewall_rules();
     lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
 }
 
