@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2023-07-10(13:51:30 +0000)
+
+### New
+
+- - [prpl][tr181-upnpdiscovery] implement UPnP Description logic
+
 ## Release v0.2.3 - 2023-06-26(09:27:26 +0000)
 
 ### Other
