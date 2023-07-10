@@ -97,6 +97,7 @@ int test_setup(UNUSED void** state) {
         "    modules = {"
         "        fw-directory = \"../common/modules/\""
         "    };"
+        "    lan = \"Device.IP.Interface.lan.\";"
         "}"
         "include \"tr181-upnpdiscovery_definition.odl\";"
         "include \"tr181-upnpdescription_definition.odl\";"

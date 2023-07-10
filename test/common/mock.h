@@ -71,6 +71,7 @@
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_be.h>
 #include <amxb/amxb_connect.h>
+#include <amxb/amxb.h>
 
 // dummy backend functions
 int test_register_dummy_be(void);

@@ -72,13 +72,17 @@
 static char* discovery_service_get_uuid_from_usn(amxd_object_t* service) {
     char* uuid = NULL;
     const char* usn = GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL);
+    const char* tmp = NULL;
 
     when_str_empty(usn, exit);
     when_false(strlen(usn) >= (strlen(UUID_LABEL) + UUID_LEN), exit);
     when_null(strstr(usn, UUID_LABEL), exit);
     uuid = malloc(sizeof(*uuid) * (UUID_LEN + 1));
     when_null(uuid, exit);
-    strncpy(uuid, strstr(usn, UUID_LABEL) + strlen(UUID_LABEL), 36);
+    when_null(strstr(usn, UUID_LABEL), exit);
+    tmp = strstr(usn, UUID_LABEL) + strlen(UUID_LABEL);
+    when_str_empty(tmp, exit);
+    strncpy(uuid, tmp, 36);
     uuid[UUID_LEN] = '\0';
 exit:
     return uuid;
@@ -265,6 +269,23 @@ exit:
     return;
 }
 
+void upnp_discovery_check_device_services(amxd_object_t* device) {
+    amxd_object_t* services = amxd_dm_findf(get_dm(), "UPnPDiscovery.Service.");
+    const char* device_uuid = GET_CHAR(amxd_object_get_param_value(device, "UUID"), NULL);
+
+    amxd_object_for_each(instance, it, services) {
+        amxd_object_t* service = amxc_container_of(it, amxd_object_t, it);
+        amxc_var_t param;
+
+        amxc_var_init(&param);
+        if(strstr(GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL), device_uuid) != 0) {
+            amxc_var_set(cstring_t, &param, amxd_object_get_path(device, 0));
+            amxd_object_set_param(service, "ParentDevice", &param);
+        }
+        amxc_var_clean(&param);
+    }
+}
+
 void _upnp_discovery_device_added(UNUSED const char* const sig_name,
                                   const amxc_var_t* const data,
                                   UNUSED void* const priv) {
@@ -273,4 +294,5 @@ void _upnp_discovery_device_added(UNUSED const char* const sig_name,
     device = amxd_dm_findf(get_dm(), "%s%d.", GET_CHAR(data, "object"), GET_UINT32(data, "index"));
     SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery device has been added", GET_CHAR(amxd_object_get_param_value(device, "USN"), NULL));
     upnp_discovery_device_added(device);
+    upnp_discovery_check_device_services(device);
 }

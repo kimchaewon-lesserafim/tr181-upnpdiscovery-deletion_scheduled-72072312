@@ -102,6 +102,8 @@ typedef enum {
 #define UPNP_DISCOVERY_ROOTDEVICE_OBJ_PATH "UPnPDiscovery.RootDevice."
 #define UPNP_DISCOVERY_DEVICE_OBJ_PATH "UPnPDiscovery.Device."
 #define UPNP_DISCOVERY_SERVICE_OBJ_PATH "UPnPDiscovery.Service."
+#define UPNP_DISCOVERY_DEVICE_USP_PATH "Device.UPnP.Discovery.Device."
+#define UPNP_DISCOVERY_SERVICE_USP_PATH "Device.UPnP.Discovery.Service."
 
 typedef struct lan_range_s {
     amxc_llist_it_t it;
@@ -123,6 +125,7 @@ void upnp_discovery_item_byebye(amxd_object_t* item);
 amxd_object_t* upnp_disc_get_item_by_key(const amxd_object_t* list, const char* value, const char* key);
 void upnp_discovery_service_added(amxd_object_t* service);
 void upnp_discovery_device_added(amxd_object_t* device);
+void upnp_discovery_check_device_services(amxd_object_t* device);
 
 void _upnp_discovery_service_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 void _upnp_discovery_device_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);

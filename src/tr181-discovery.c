@@ -170,6 +170,8 @@ static upnp_discovery_type_e upnp_disc_get_item_type(const amxc_var_t* data) {
             type = UPNP_DISCOVERY_TYPE_DEVICE;
         } else if(strstr(usn, ":service") != NULL) {
             type = UPNP_DISCOVERY_TYPE_SERVICE;
+        } else if((strncmp(usn, UUID_LABEL, strlen(UUID_LABEL)) == 0)) {
+            type = UPNP_DISCOVERY_TYPE_ROOTDEVICE;
         }
     }
     return type;

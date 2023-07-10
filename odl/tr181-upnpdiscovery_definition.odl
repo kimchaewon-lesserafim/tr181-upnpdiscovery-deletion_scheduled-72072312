@@ -270,4 +270,10 @@
         filter 'path matches "^UPnPDiscovery\.Device\.$"';
     on event "dm:instance-added" call upnp_discovery_device_added
         filter 'path matches "^UPnPDiscovery\.RootDevice\.$"';
+    on event "dm:instance-added" call upnp_description_object_added
+        filter 'path matches "^UPnPDiscovery\.Service\.$"';
+    on event "dm:instance-added" call upnp_description_object_added
+        filter 'path matches "^UPnPDiscovery\.Device\.$"';
+    on event "dm:instance-added" call upnp_description_object_added
+        filter 'path matches "^UPnPDiscovery\.RootDevice\.$"';
 }

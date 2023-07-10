@@ -17,6 +17,6 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 		  $(shell pkg-config --cflags cmocka) -pthread -DUNIT_TEST \
 		  -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 -DMOD_DIR='"$(realpath ../../output/$(MACHINE)/)"'
 
-LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
+LDFLAGS += -Wl,--copy-dt-needed-entries -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
 		   -lamxb -lamxc -lamxd -lamxo -lamxp -lamxm -ldl -lsahtrace -lnetmodel -lpthread -levent -lupnp -lipat

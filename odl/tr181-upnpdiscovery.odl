@@ -21,7 +21,9 @@
 
     trace-zones = {
         "upnpdiscovery" = 200,
+        "desc" = 200,
         "disc" = 200,
+        "dm-desc" = 200,
         "dm-disc" = 200
     };
 }

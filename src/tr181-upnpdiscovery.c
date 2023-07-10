@@ -113,6 +113,12 @@ exit:
     return rv;
 }
 
+static void clean_lan_range_it(amxc_llist_it_t* it) {
+    lan_range_t* range = amxc_llist_it_get_data(it, lan_range_t, it);
+    ipat_cleanup(&range->range);
+    free(range);
+}
+
 static int cleanup(void) {
     netmodel_closeQuery(lan_query);
     upnp_discovery_stop();
@@ -122,13 +128,8 @@ static int cleanup(void) {
     netmodel_cleanup();
     app.dm = NULL;
     app.parser = NULL;
+    amxc_llist_delete(&app.lan_addrs_list, clean_lan_range_it);
     return 0;
-}
-
-static void clean_lan_range_it(amxc_llist_it_t* it) {
-    lan_range_t* range = amxc_llist_it_get_data(it, lan_range_t, it);
-    ipat_cleanup(&range->range);
-    free(range);
 }
 
 void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {

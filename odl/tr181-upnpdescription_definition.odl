@@ -56,10 +56,7 @@
                 This value is extracted from the UDN element in the Device Description Document with the leading uuid: removed.
                 @version 2.6
             */
-            %persistent %unique %key string UDN {
-                on action validate call check_minimum_length 36;
-                on action validate call check_maximum_length 36;
-            }
+            %persistent %unique %key string UDN;
 
             /**
                 The value MUST be the Path Name of a DeviceInstance table entry (if this is an embedded device) or an empty string (if this is a root device).
@@ -201,7 +198,7 @@
                 default "";
                 on action validate call check_maximum_length 2048;
             }
-            
+
             /**
                 This parameter represent the IP address from which device the UPnP DeviceInstance originated from.
                 This paramter is used in gmap to link root upnp devices to the correct network device.
@@ -225,8 +222,7 @@
                 The value MUST be the Path Name of a DeviceInstance table entry. If the referenced object is deleted, the parameter value MUST be set to an empty string.
                 @version 2.6
             */
-            %persistent string ParentDevice {
-                default "";
+            %persistent %key string ParentDevice {
                 on action validate call check_maximum_length 256;
             }
 
@@ -235,8 +231,7 @@
                 If the UPnP serviceId is not provided by the UPnP service, this ServiceInstance MUST be deleted.
                 @version 2.6
             */
-            %persistent string ServiceId {
-                default "";
+            %persistent %key string ServiceId {
                 on action validate call check_maximum_length 256;
             }
 
@@ -296,3 +291,9 @@
     }
 }
 
+%populate {
+    on event "dm:instance-added" call upnp_description_service_added
+        filter 'path matches "^UPnPDescription\.ServiceInstance\.$"';
+    on event "dm:instance-added" call upnp_description_device_added
+        filter 'path matches "^UPnPDescription\.DeviceInstance\.$"';
+}
