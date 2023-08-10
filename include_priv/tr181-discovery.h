@@ -104,6 +104,8 @@ typedef enum {
 #define UPNP_DISCOVERY_SERVICE_OBJ_PATH "UPnPDiscovery.Service."
 #define UPNP_DISCOVERY_DEVICE_USP_PATH "Device.UPnP.Discovery.Device."
 #define UPNP_DISCOVERY_SERVICE_USP_PATH "Device.UPnP.Discovery.Service."
+#define UPNP_DISCOVERY_ROOTDEVICE_USP_PATH "Device.UPnP.Discovery.RootDevice."
+#define UPNP_DESCRIPTION_DEVICE_USP_PATH "Device.UPnP.Description.DeviceInstance."
 
 typedef struct lan_range_s {
     amxc_llist_it_t it;

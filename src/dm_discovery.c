@@ -73,6 +73,7 @@ static char* discovery_service_get_uuid_from_usn(amxd_object_t* service) {
     char* uuid = NULL;
     const char* usn = GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL);
     const char* tmp = NULL;
+    uint32_t len = 0;
 
     when_str_empty(usn, exit);
     when_false(strlen(usn) >= (strlen(UUID_LABEL) + UUID_LEN), exit);
@@ -82,8 +83,9 @@ static char* discovery_service_get_uuid_from_usn(amxd_object_t* service) {
     when_null(strstr(usn, UUID_LABEL), exit);
     tmp = strstr(usn, UUID_LABEL) + strlen(UUID_LABEL);
     when_str_empty(tmp, exit);
-    strncpy(uuid, tmp, 36);
-    uuid[UUID_LEN] = '\0';
+    len = (strchr(tmp, ':') != NULL) ? (uint32_t) (strchr(tmp, ':') - tmp) : strlen(tmp);
+    strncpy(uuid, tmp, len);
+    uuid[len] = '\0';
 exit:
     return uuid;
 }
@@ -92,20 +94,23 @@ static int discovery_service_update_parent_path(amxd_object_t* service) {
     int rv = -1;
     amxd_object_t* parent = NULL;
     char* service_uuid;
-    char* parent_path = NULL;
+    amxc_string_t parent_path;
 
+    amxc_string_init(&parent_path, 0);
     service_uuid = discovery_service_get_uuid_from_usn(service);
     when_null(service_uuid, exit);
     parent = upnp_disc_get_item_by_key(amxd_dm_findf(get_dm(), UPNP_DISCOVERY_DEVICE_OBJ_PATH), service_uuid, "UUID");
     if(!parent) {
         parent = upnp_disc_get_item_by_key(amxd_dm_findf(get_dm(), UPNP_DISCOVERY_ROOTDEVICE_OBJ_PATH), service_uuid, "UUID");
+        when_null(parent, exit);
+        amxc_string_setf(&parent_path, "%s%d.", UPNP_DISCOVERY_ROOTDEVICE_USP_PATH, amxd_object_get_index(parent));
+    } else {
+        amxc_string_setf(&parent_path, "%s%d.", UPNP_DISCOVERY_DEVICE_USP_PATH, amxd_object_get_index(parent));
     }
-    when_null(parent, exit);
-    parent_path = amxd_object_get_path(parent, AMXD_OBJECT_INDEXED);
-    when_failed(amxd_object_set_cstring_t(service, "ParentDevice", parent_path), exit);
+    when_failed(amxd_object_set_cstring_t(service, "ParentDevice", amxc_string_get(&parent_path, 0)), exit);
     rv = 0;
 exit:
-    free(parent_path);
+    amxc_string_clean(&parent_path);
     free(service_uuid);
     return rv;
 }
@@ -272,18 +277,22 @@ exit:
 void upnp_discovery_check_device_services(amxd_object_t* device) {
     amxd_object_t* services = amxd_dm_findf(get_dm(), "UPnPDiscovery.Service.");
     const char* device_uuid = GET_CHAR(amxd_object_get_param_value(device, "UUID"), NULL);
+    amxc_string_t path;
 
+    amxc_string_init(&path, 0);
+    amxc_string_setf(&path, "%s%d.", UPNP_DISCOVERY_DEVICE_USP_PATH, amxd_object_get_index(device));
     amxd_object_for_each(instance, it, services) {
         amxd_object_t* service = amxc_container_of(it, amxd_object_t, it);
         amxc_var_t param;
 
         amxc_var_init(&param);
         if(strstr(GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL), device_uuid) != 0) {
-            amxc_var_set(cstring_t, &param, amxd_object_get_path(device, 0));
+            amxc_var_set(cstring_t, &param, amxc_string_get(&path, 0));
             amxd_object_set_param(service, "ParentDevice", &param);
         }
         amxc_var_clean(&param);
     }
+    amxc_string_clean(&path);
 }
 
 void _upnp_discovery_device_added(UNUSED const char* const sig_name,

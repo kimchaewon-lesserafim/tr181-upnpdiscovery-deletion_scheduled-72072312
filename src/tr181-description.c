@@ -82,7 +82,7 @@ static int upnp_description_parse_devicedescription(IXML_Node* node, device_desc
 static int upnp_description_parse_device(IXML_Node* node, device_desc_t* data);
 static int upnp_description_parse_service(IXML_Node* node, device_desc_t* data);
 
-static char* _parent_device = NULL;
+static amxc_string_t _parent_device;
 static struct {const char* mnemo; int (* func)(IXML_Node*, device_desc_t*);} _node_func[] = {
     {"specVersion", upnp_description_parse_devicedescription},
     {"device", upnp_description_parse_device},
@@ -207,7 +207,7 @@ static int upnp_description_update_device(amxc_var_t* var, device_desc_t* data) 
         amxd_trans_add_inst(&trans, 0, NULL);
         amxd_trans_set_cstring_t(&trans, "UDN", udn);
     }
-    amxd_trans_set_cstring_t(&trans, "ParentDevice", (_parent_device) ? _parent_device : "");
+    amxd_trans_set_cstring_t(&trans, "ParentDevice", (amxc_string_text_length(&_parent_device)) ? amxc_string_get(&_parent_device, 0) : "");
     amxd_trans_set_cstring_t(&trans, "DeviceType", (GET_CHAR(var, "DeviceType")) ? GET_CHAR(var, "DeviceType") : "");
     amxd_trans_set_cstring_t(&trans, "FriendlyName", (GET_CHAR(var, "FriendlyName")) ? GET_CHAR(var, "FriendlyName") : "");
     amxd_trans_set_cstring_t(&trans, "DeviceCategory", (GET_CHAR(var, "DeviceCategory")) ? GET_CHAR(var, "DeviceCategory") : "");
@@ -224,7 +224,7 @@ static int upnp_description_update_device(amxc_var_t* var, device_desc_t* data) 
     amxd_trans_set_cstring_t(&trans, "IPAddress", (data->ip_address) ? data->ip_address : "");
     rv = amxd_trans_apply(&trans, get_dm());
     device_obj = amxd_dm_findf(get_dm(), "UPnPDescription.DeviceInstance.[UDN=='%s'].", udn);
-    _parent_device = amxd_object_get_path(device_obj, AMXD_OBJECT_TERMINATE);
+    amxc_string_setf(&_parent_device, "%s%d.", UPNP_DESCRIPTION_DEVICE_USP_PATH, amxd_object_get_index(device_obj));
     when_false_trace(rv == 0, exit, ERROR, "Couldn't create DeviceInstance: %d", rv);
 exit:
     amxd_trans_clean(&trans);
@@ -235,8 +235,10 @@ static int upnp_description_parse_device(IXML_Node* node, UNUSED device_desc_t* 
     amxc_var_t var;
     IXML_Node* device_list = NULL;
     IXML_Node* service_list = NULL;
-    char* old_parent = _parent_device;
+    amxc_string_t old_parent;
 
+    amxc_string_init(&old_parent, 0);
+    amxc_string_copy(&old_parent, &_parent_device);
     amxc_var_init(&var);
     upnp_description_device_to_amxc_var(node, &var, &device_list, &service_list);
     upnp_description_update_device(&var, data);
@@ -246,8 +248,8 @@ static int upnp_description_parse_device(IXML_Node* node, UNUSED device_desc_t* 
     if(device_list != NULL) {
         parse_xmlnode(device_list->firstChild, data);
     }
-    free(_parent_device);
-    _parent_device = old_parent;
+    amxc_string_copy(&_parent_device, &old_parent);
+    amxc_string_clean(&old_parent);
     amxc_var_clean(&var);
     return 0;
 }
@@ -270,16 +272,16 @@ static int upnp_description_update_service(amxc_var_t* var) {
     amxd_object_t* service_obj = NULL;
 
     amxd_trans_init(&trans);
-    when_str_empty_trace(_parent_device, exit, ERROR, "Service found but no parent device");
+    when_str_empty_trace(amxc_string_get(&_parent_device, 0), exit, ERROR, "Service found but no parent device");
     when_str_empty_trace(GET_CHAR(var, "ServiceId"), exit, ERROR, "Service found but no ServiceId in XML");
-    service_obj = amxd_dm_findf(get_dm(), "UPnPDescription.ServiceInstance.[ParentDevice=='%s' && ServiceId=='%s'].", _parent_device, GET_CHAR(var, "ServiceId"));
+    service_obj = amxd_dm_findf(get_dm(), "UPnPDescription.ServiceInstance.[ParentDevice=='%s' && ServiceId=='%s'].", amxc_string_get(&_parent_device, 0), GET_CHAR(var, "ServiceId"));
     if(service_obj) {
         amxd_trans_select_object(&trans, service_obj);
     } else {
         service_obj = amxd_dm_findf(get_dm(), UPNP_DESCRIPTION_SERVINST_OBJ_PATH);
         amxd_trans_select_object(&trans, service_obj);
         amxd_trans_add_inst(&trans, 0, NULL);
-        amxd_trans_set_cstring_t(&trans, "ParentDevice", _parent_device);
+        amxd_trans_set_cstring_t(&trans, "ParentDevice", amxc_string_get(&_parent_device, 0));
         amxd_trans_set_cstring_t(&trans, "ServiceId", GET_CHAR(var, "ServiceId"));
     }
     amxd_trans_set_cstring_t(&trans, "ServiceType", (GET_CHAR(var, "ServiceType") ? GET_CHAR(var, "ServiceType") : ""));
@@ -348,6 +350,7 @@ int upnp_description_update_from_location(const char* location) {
     int rv = -1;
     device_desc_t data = {0};
 
+    amxc_string_init(&_parent_device, 0);
     when_str_empty_trace(location, exit, ERROR, "Location is empty");
     data.location = location;
     when_true(UpnpDownloadXmlDoc(data.location, &data.xmlDoc) != UPNP_E_SUCCESS, exit);
@@ -357,6 +360,7 @@ int upnp_description_update_from_location(const char* location) {
     parse_xmlnode(data.xmlDoc->n.firstChild, &data);
     rv = 0;
 exit:
+    amxc_string_clean(&_parent_device);
     free(data.ip_address);
     ixmlDocument_free(data.xmlDoc);
     return rv;
@@ -374,7 +378,7 @@ int upnp_description_update_service_discovery(amxd_object_t* service) {
         amxd_object_t* service_obj = amxc_container_of(it, amxd_object_t, it);
 
         if(strstr(GET_CHAR(amxd_object_get_param_value(service_obj, "USN"), NULL), service_type)) {
-            amxc_string_setf(&usp_path, "%s%d", UPNP_DISCOVERY_SERVICE_USP_PATH, amxd_object_get_index(service_obj));
+            amxc_string_setf(&usp_path, "%s%d.", UPNP_DISCOVERY_SERVICE_USP_PATH, amxd_object_get_index(service_obj));
             amxd_object_set_cstring_t(service, "ServiceDiscovery", amxc_string_get(&usp_path, 0));
         }
     }
@@ -396,7 +400,7 @@ int upnp_description_update_device_discovery(amxd_object_t* device) {
         amxd_object_t* device_obj = amxc_container_of(it, amxd_object_t, it);
 
         if(strstr(GET_CHAR(amxd_object_get_param_value(device_obj, "USN"), NULL), device_type)) {
-            amxc_string_setf(&usp_path, "%s%d", UPNP_DISCOVERY_DEVICE_USP_PATH, amxd_object_get_index(device_obj));
+            amxc_string_setf(&usp_path, "%s%d.", UPNP_DISCOVERY_DEVICE_USP_PATH, amxd_object_get_index(device_obj));
             amxd_object_set_cstring_t(device, "DiscoveryDevice", amxc_string_get(&usp_path, 0));
         }
     }
