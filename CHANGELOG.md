@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.1 - 2023-08-10(07:58:56 +0000)
+
+### Fixes
+
+- - [tr181-UPNP] use TR-181 paths
+
 ## Release v0.3.0 - 2023-07-10(13:51:30 +0000)
 
 ### New

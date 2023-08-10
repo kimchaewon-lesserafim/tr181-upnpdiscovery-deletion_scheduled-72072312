@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.3.1) unstable; urgency=medium
+
+  * - [tr181-UPNP] use TR-181 paths
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 10 Aug 2023 07:58:56 +0000
+
 tr181-upnpdiscovery (0.3.0) unstable; urgency=medium
 
   * - [prpl][tr181-upnpdiscovery] implement UPnP Description logic
