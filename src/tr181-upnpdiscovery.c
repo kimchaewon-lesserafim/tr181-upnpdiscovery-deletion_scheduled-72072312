@@ -136,7 +136,11 @@ void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void*
     lan_range_t* range = NULL;
     int rv;
 
-    if((upnp_initialized == false) && GETP_CHAR(data, "0.NetDevName")) {
+    if(GETP_CHAR(data, "0.NetDevName")) {
+        if(upnp_initialized) {
+            UpnpFinish();
+            upnp_initialized = false;
+        }
         rv = UpnpInit2(GETP_CHAR(data, "0.NetDevName"), 0);
         when_failed_trace(rv, exit, ERROR, "Couldn't initialize libupnp: %d", rv);
         upnp_initialized = true;
