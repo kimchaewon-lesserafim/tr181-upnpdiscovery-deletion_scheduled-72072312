@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.3.4) unstable; urgency=medium
+
+  * Make component available on gitlab.softathome.com
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Sep 2023 11:55:25 +0000
+
 tr181-upnpdiscovery (0.3.3) unstable; urgency=medium
 
   * - [tr181-UPNP] use TR-181 paths
