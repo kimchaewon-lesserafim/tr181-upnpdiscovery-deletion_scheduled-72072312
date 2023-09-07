@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.3 - 2023-09-07(10:15:41 +0000)
+
+### Fixes
+
+- - [tr181-UPNP] use TR-181 paths
+
+### Other
+
+- Remove miniupnpd as a runtime dependency
+
 ## Release v0.3.2 - 2023-08-18(12:41:17 +0000)
 
 ### Fixes
