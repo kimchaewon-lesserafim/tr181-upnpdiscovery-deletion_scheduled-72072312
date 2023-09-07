@@ -66,6 +66,7 @@
 #include <debug/sahtrace_macros.h>
 #include "tr181-upnpdiscovery.h"
 #include "tr181-discovery.h"
+#include "tr181-description.h"
 
 #define ME "dm-disc"
 
@@ -255,6 +256,18 @@ exit:
     return;
 }
 
+static void upnp_discovery_check_description_service(amxd_object_t* service) {
+    amxd_object_t* desc_serv = NULL;
+
+    when_null(service, exit);
+    desc_serv = amxd_dm_findf(get_dm(), "UPnPDescription.ServiceInstance.[ServiceType in \"%s\"].",
+                              GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL));
+    when_null(desc_serv, exit);
+    upnp_description_update_service_discovery(desc_serv);
+exit:
+    return;
+}
+
 void _upnp_discovery_service_added(UNUSED const char* const sig_name,
                                    const amxc_var_t* const data,
                                    UNUSED void* const priv) {
@@ -263,6 +276,7 @@ void _upnp_discovery_service_added(UNUSED const char* const sig_name,
     service = amxd_dm_findf(get_dm(), "%s%d.", GET_CHAR(data, "object"), GET_UINT32(data, "index"));
     SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery service has been added", GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL));
     upnp_discovery_service_added(service);
+    upnp_discovery_check_description_service(service);
 }
 
 void upnp_discovery_device_added(amxd_object_t* device) {
@@ -295,6 +309,18 @@ void upnp_discovery_check_device_services(amxd_object_t* device) {
     amxc_string_clean(&path);
 }
 
+static void upnp_discovery_check_description_device(amxd_object_t* device) {
+    amxd_object_t* desc_dev = NULL;
+
+    when_null(device, exit);
+    desc_dev = amxd_dm_findf(get_dm(), "UPnPDescription.DeviceInstance.[DeviceType in \"%s\"].",
+                             GET_CHAR(amxd_object_get_param_value(device, "USN"), NULL));
+    when_null(desc_dev, exit);
+    upnp_description_update_device_discovery(desc_dev);
+exit:
+    return;
+}
+
 void _upnp_discovery_device_added(UNUSED const char* const sig_name,
                                   const amxc_var_t* const data,
                                   UNUSED void* const priv) {
@@ -304,4 +330,5 @@ void _upnp_discovery_device_added(UNUSED const char* const sig_name,
     SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery device has been added", GET_CHAR(amxd_object_get_param_value(device, "USN"), NULL));
     upnp_discovery_device_added(device);
     upnp_discovery_check_device_services(device);
+    upnp_discovery_check_description_device(device);
 }
