@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.4.0) unstable; urgency=medium
+
+  * Update Licenses in oss components
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 12 Oct 2023 11:55:43 +0000
+
 tr181-upnpdiscovery (0.3.4) unstable; urgency=medium
 
   * Make component available on gitlab.softathome.com
