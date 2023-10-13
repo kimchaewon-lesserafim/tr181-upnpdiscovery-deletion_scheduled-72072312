@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.4.1) unstable; urgency=medium
+
+  *  All applications using sahtrace logs should use default log levels
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 13:46:51 +0000
+
 tr181-upnpdiscovery (0.4.0) unstable; urgency=medium
 
   * Update Licenses in oss components
