@@ -216,7 +216,7 @@ static int upnp_description_update_device(amxc_var_t* var, device_desc_t* data) 
     amxd_trans_set_cstring_t(&trans, "ManufacturerURL", (GET_CHAR(var, "ManufacturerURL")) ? GET_CHAR(var, "ManufacturerURL") : "");
     amxd_trans_set_cstring_t(&trans, "ModelDescription", (GET_CHAR(var, "ModelDescription")) ? GET_CHAR(var, "ModelDescription") : "");
     amxd_trans_set_cstring_t(&trans, "ModelName", (GET_CHAR(var, "ModelName")) ? GET_CHAR(var, "ModelName") : "");
-    amxd_trans_set_cstring_t(&trans, "ModelNumber", (GET_CHAR(var, "ModelNubmer")) ? GET_CHAR(var, "ModelNubmer") : "");
+    amxd_trans_set_cstring_t(&trans, "ModelNumber", (GET_CHAR(var, "ModelNumber")) ? GET_CHAR(var, "ModelNumber") : "");
     amxd_trans_set_cstring_t(&trans, "ModelURL", (GET_CHAR(var, "ModelURL")) ? GET_CHAR(var, "ModelURL") : "");
     amxd_trans_set_cstring_t(&trans, "SerialNumber", (GET_CHAR(var, "SerialNumber")) ? GET_CHAR(var, "SerialNumber") : "");
     amxd_trans_set_cstring_t(&trans, "UPC", (GET_CHAR(var, "UPC")) ? GET_CHAR(var, "UPC") : "");
