@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.2 - 2024-01-11(11:13:03 +0000)
+
+### Other
+
+- - [prpl][tr181-upnpdiscovery] Typo in ModelNumber acquisition
+
 ## Release v0.4.1 - 2023-10-13(13:46:50 +0000)
 
 ### Changes

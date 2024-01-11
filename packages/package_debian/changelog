@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.4.2) unstable; urgency=medium
+
+  * - [prpl][tr181-upnpdiscovery] Typo in ModelNumber acquisition
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 Jan 2024 11:13:03 +0000
+
 tr181-upnpdiscovery (0.4.1) unstable; urgency=medium
 
   *  All applications using sahtrace logs should use default log levels
