@@ -31,9 +31,9 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vars.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vars.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/defaults.d/01_device-upnp-discovery_mapping.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-upnp-discovery_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-upnpdescription_definition.odl $(DEST)/etc/amx/$(COMPONENT)/tr181-upnpdescription_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-upnpdescription_mapping.odl $(DEST)/etc/amx/tr181-device/defaults.d/01_device-upnp-description_mapping.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-upnpdescription_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-upnp-description_mapping.odl
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
@@ -43,9 +43,9 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vars.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vars.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/defaults.d/01_device-upnp-discovery_mapping.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-upnp-discovery_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-upnpdescription_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/tr181-upnpdescription_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/tr181-upnpdescription_mapping.odl $(PKGDIR)/etc/amx/tr181-device/defaults.d/01_device-upnp-description_mapping.odl
+	$(INSTALL) -D -p -m 0644 odl/tr181-upnpdescription_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-upnp-description_mapping.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
