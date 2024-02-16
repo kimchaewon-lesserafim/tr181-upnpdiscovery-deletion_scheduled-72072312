@@ -1,3 +1,8 @@
+tr181-upnpdiscovery (0.6.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 16 Feb 2024 14:25:33 +0000
+
 tr181-upnpdiscovery (0.6.0) unstable; urgency=medium
 
   * Add tr181-device proxy odl files to components
