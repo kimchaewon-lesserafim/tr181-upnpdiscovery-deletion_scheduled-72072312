@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.2 - 2024-03-19(12:58:36 +0000)
+
+### Other
+
+- Rework TR-181 interface stacks indexing number
+
 ## Release v0.6.1 - 2024-02-16(14:25:32 +0000)
 
 ## Release v0.6.0 - 2024-02-05(16:19:13 +0000)

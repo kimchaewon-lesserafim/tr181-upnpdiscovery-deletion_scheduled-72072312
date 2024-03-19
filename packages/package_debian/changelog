@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.6.2) unstable; urgency=medium
+
+  * Rework TR-181 interface stacks indexing number
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Mar 2024 12:58:36 +0000
+
 tr181-upnpdiscovery (0.6.1) unstable; urgency=medium
 
 
