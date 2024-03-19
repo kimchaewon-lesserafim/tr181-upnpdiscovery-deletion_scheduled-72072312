@@ -60,11 +60,11 @@
 **
 ****************************************************************************/
 
+#include <upnp/upnp.h>
 #include <string.h>
 #include <stdlib.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
-#include <upnp/upnp.h>
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_transaction.h>

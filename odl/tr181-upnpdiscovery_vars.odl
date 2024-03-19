@@ -1,9 +1,10 @@
 %config {
-    %global lo = "Device.IP.Interface.1.";
-    %global wan = "Device.IP.Interface.2.";
-    %global lan = "Device.IP.Interface.3.";
-    %global guest = "Device.IP.Interface.4.";
-    %global lcm = "Device.IP.Interface.5.";
+    // default value(s) for Device.IP.Interface reference
+    %global ip_intf_lo = "Device.IP.Interface.1.";
+    %global ip_intf_wan = "Device.IP.Interface.2.";
+    %global ip_intf_lan = "Device.IP.Interface.3.";
+    %global ip_intf_guest = "Device.IP.Interface.4.";
+    %global ip_intf_lcm = "Device.IP.Interface.5.";
 
     %global modules = {
         fw-directory = "/usr/lib/amx/modules",
@@ -11,3 +12,4 @@
     };
 
 }
+#include "global_ip_interfaces.odl";

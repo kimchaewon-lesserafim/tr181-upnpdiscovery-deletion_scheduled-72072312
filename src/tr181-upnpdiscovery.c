@@ -174,7 +174,7 @@ void _app_start(UNUSED const char* const sig_name,
                 UNUSED const amxc_var_t* const data,
                 UNUSED void* const priv) {
     SAH_TRACEZ_NOTICE(ME, "app-start");
-    lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
+    lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "ip_intf_lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
 }
 
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
