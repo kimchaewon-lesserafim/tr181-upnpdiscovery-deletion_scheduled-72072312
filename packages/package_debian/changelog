@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.6.3) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 07:12:29 +0000
+
 tr181-upnpdiscovery (0.6.2) unstable; urgency=medium
 
   * Rework TR-181 interface stacks indexing number
