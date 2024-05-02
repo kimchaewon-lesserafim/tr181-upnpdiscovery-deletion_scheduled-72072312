@@ -78,6 +78,8 @@
 int upnp_client_cb(Upnp_EventType type, const void* event, void* cookie);
 
 static UpnpDevice_Handle upnp_hnd;
+static bool upnp_initialized = false;
+
 
 static void upnp_fill_data_with_event(amxc_var_t* data, const UpnpDiscovery* event) {
     amxc_string_t usn;
@@ -316,21 +318,16 @@ exit:
     return rv;
 }
 
-int upnp_discovery_cleanup(void) {
-    amxp_signal_t* sig;
-
-    UpnpFinish();
-    sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO);
-    amxp_signal_delete(&sig);
-    sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE);
-    amxp_signal_delete(&sig);
-    UpnpFinish();
-    return 0;
-}
-
-int upnp_discovery_start(void) {
+int upnp_discovery_start(const char* intf) {
     int rv = -1;
 
+    when_str_empty(intf, exit);
+    if(upnp_initialized) {
+        upnp_discovery_stop();
+    }
+    rv = UpnpInit2(intf, 0);
+    when_failed_trace(rv, exit, ERROR, "Couldn't initialize libupnp: %d", rv);
+    upnp_initialized = true;
     when_failed_trace(UpnpRegisterClient(upnp_client_cb, NULL, &upnp_hnd), exit, ERROR, "Couldn't register the plugin as a upnp client");
     when_failed_trace(UpnpSearchAsync(upnp_hnd, 0, "ssdp:all", NULL), exit, ERROR, "Couldn't start ssdp device search");
     rv = 0;
@@ -338,9 +335,23 @@ exit:
     return rv;
 }
 
+int upnp_discovery_cleanup(void) {
+    amxp_signal_t* sig;
+
+    sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO);
+    amxp_signal_delete(&sig);
+    sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE);
+    amxp_signal_delete(&sig);
+    return 0;
+}
+
 void upnp_discovery_stop(void) {
-    if(UpnpUnRegisterClient(upnp_hnd) != UPNP_E_SUCCESS) {
-        SAH_TRACEZ_WARNING(ME, "Couldn't unregister the plugin from being a client");
+    if(upnp_initialized) {
+        if(UpnpUnRegisterClient(upnp_hnd) != UPNP_E_SUCCESS) {
+            SAH_TRACEZ_WARNING(ME, "Couldn't unregister the plugin from being a client");
+        }
+        upnp_hnd = 0;
+        UpnpFinish();
+        upnp_initialized = false;
     }
-    upnp_hnd = 0;
 }

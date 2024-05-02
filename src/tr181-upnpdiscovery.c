@@ -65,6 +65,7 @@
 #include <debug/sahtrace_macros.h>
 #include <netmodel/client.h>
 #include <amxc/amxc_macros.h>
+#include <amxb/amxb.h>
 #include <amxm/amxm.h>
 #include "tr181-upnpdiscovery.h"
 #include "tr181-discovery.h"
@@ -80,7 +81,6 @@ typedef struct {
 
 static app_t app;
 static netmodel_query_t* lan_query;
-static bool upnp_initialized = false;
 
 inline amxd_dm_t* get_dm(void) {
     return app.dm;
@@ -123,7 +123,6 @@ static int cleanup(void) {
     netmodel_closeQuery(lan_query);
     upnp_discovery_stop();
     upnp_discovery_cleanup();
-    upnp_initialized = false;
 
     netmodel_cleanup();
     app.dm = NULL;
@@ -134,17 +133,9 @@ static int cleanup(void) {
 
 void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
     lan_range_t* range = NULL;
-    int rv;
 
-    if(GETP_CHAR(data, "0.NetDevName")) {
-        if(upnp_initialized) {
-            UpnpFinish();
-            upnp_initialized = false;
-        }
-        rv = UpnpInit2(GETP_CHAR(data, "0.NetDevName"), 0);
-        when_failed_trace(rv, exit, ERROR, "Couldn't initialize libupnp: %d", rv);
-        upnp_initialized = true;
-        upnp_discovery_start();
+    if(GETP_ARG(data, "0.NetDevName")) {
+        upnp_discovery_start(GETP_CHAR(data, "0.NetDevName"));
     }
     SAH_TRACEZ_INFO(ME, "lan_addr_changed signame: %s", sig_name);
     amxc_llist_clean(get_lan_addrs(), clean_lan_range_it);
@@ -166,6 +157,21 @@ void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void*
             free(range);
         }
     }
+    return;
+}
+
+static void start_stop_discovery(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    if(GETP_BOOL(data, "parameters.Enable") && (lan_query == NULL)) {
+        when_str_empty_trace(GET_CHAR(get_config(), "ip_intf_lan"), exit, ERROR, "ip_intf_lan odl's variable isn't set");
+        lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "ip_intf_lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
+        when_null_trace(lan_query, exit, ERROR, "");
+    } else {
+        netmodel_closeQuery(lan_query);
+        lan_query = NULL;
+        upnp_discovery_stop();
+    }
 exit:
     return;
 }
@@ -173,8 +179,21 @@ exit:
 void _app_start(UNUSED const char* const sig_name,
                 UNUSED const amxc_var_t* const data,
                 UNUSED void* const priv) {
+    amxb_bus_ctx_t* ctx = amxb_be_who_has("UPnP.");
+    amxc_var_t ret;
+    int rv = 0;
+
     SAH_TRACEZ_NOTICE(ME, "app-start");
-    lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "ip_intf_lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
+    amxc_var_init(&ret);
+    when_null(ctx, exit);
+    when_str_empty_trace(GET_CHAR(get_config(), "ip_intf_lan"), exit, ERROR, "ip_intf_lan odl's variable isn't set");
+    when_failed_trace((rv = amxb_subscribe(ctx, "UPnP.Device.", "notification == 'dm:object-changed' && contains('parameters.Enable')", start_stop_discovery, NULL)), exit, ERROR, "Couldn't subscribe to UPnP.Device.Enable (%d)", rv);
+    when_failed_trace((rv = amxb_get(ctx, "UPnP.Device.", 0, &ret, 1)), exit, ERROR, "Couldn't amxb_get UPnP.Device. (%d)", rv);
+    if(GETP_BOOL(&ret, "0.'UPnP.Device.'.Enable") && (lan_query == NULL)) {
+        lan_query = netmodel_openQuery_getAddrs(GET_CHAR(get_config(), "ip_intf_lan"), "tr181-upnpdiscovery", "ipv4", "down", lan_addr_changed, NULL);
+    }
+exit:
+    amxc_var_clean(&ret);
 }
 
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
