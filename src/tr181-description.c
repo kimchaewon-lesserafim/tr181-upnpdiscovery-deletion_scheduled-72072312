@@ -173,8 +173,11 @@ static void upnp_description_device_to_amxc_var(IXML_Node* device, amxc_var_t* v
     amxc_var_set_type(var, AMXC_VAR_ID_HTABLE);
     for(; device; device = device->nextSibling) {
         for(uint32_t i = 0; i < _TRANSLATE_DEVICE_ARRAY_SIZE; ++i) {
+            if(!device->nodeName || !*device->nodeName) {
+                continue;
+            }
             if(strcmp(device->nodeName, _translate_device[i].xml_mnemo) == 0) {
-                if(strcmp(device->nodeName, "UDN") == 0) {
+                if((strcmp(device->nodeName, "UDN") == 0) && (strlen(device->firstChild->nodeValue) > strlen(UUID_LABEL))) {
                     amxc_var_add_key(cstring_t, var, _translate_device[i].dm_mnemo, device->firstChild->nodeValue + strlen(UUID_LABEL));
                 } else {
                     amxc_var_add_key(cstring_t, var, _translate_device[i].dm_mnemo, device->firstChild->nodeValue);
