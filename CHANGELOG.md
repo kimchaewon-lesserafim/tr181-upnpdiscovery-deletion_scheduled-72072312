@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.5 - 2024-05-31(12:37:11 +0000)
+
+### Other
+
+- --> tr181-upnpdiscovery crash
+
 ## Release v0.6.4 - 2024-05-02(08:14:33 +0000)
 
 ### Other
