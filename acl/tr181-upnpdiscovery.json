@@ -1,0 +1,13 @@
+{
+	"user": "tr181_app",
+	"publish": ["UPnP", "UPnP.Device"],
+	"access": {
+		"UPnP": {
+			"methods": [ "*" ]
+		},
+		"UPnP.Device": {
+			"methods": [ "*" ]
+		}
+	},
+	"subscribe": ["UPnP", "UPnP.Device"]
+}

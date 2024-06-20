@@ -32,12 +32,14 @@
 }
 
 requires "UPnP.";
+requires "Users.User.[Alias=='tr181_app-user'].";
 
 import "${name}.so" as "${name}";
 
 include "${name}_definition.odl";
 include "${name}_vars.odl";
 include "tr181-upnpdescription_definition.odl";
+#include "${name}_caps.odl";
 
 %define {
     entry-point "${name}".main;

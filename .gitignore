@@ -1,2 +1,4 @@
 output/*
 **/run_test
+**/openwrt/*
+odl/tr181-upnpdiscovery_caps.odl
