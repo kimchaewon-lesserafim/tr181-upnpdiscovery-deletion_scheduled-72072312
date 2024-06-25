@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.6.6) unstable; urgency=medium
+
+  * amx plugin should not run as root user
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 25 Jun 2024 07:37:40 +0000
+
 tr181-upnpdiscovery (0.6.5) unstable; urgency=medium
 
   * --> tr181-upnpdiscovery crash

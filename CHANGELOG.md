@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.6 - 2024-06-25(07:37:40 +0000)
+
+### Other
+
+- amx plugin should not run as root user
+
 ## Release v0.6.5 - 2024-05-31(12:37:11 +0000)
 
 ### Other
