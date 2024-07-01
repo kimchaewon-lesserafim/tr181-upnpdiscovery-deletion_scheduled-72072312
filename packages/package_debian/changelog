@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.6.7) unstable; urgency=medium
+
+  * TR-181 Device.UPnP data model issues 19.03.2024
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 01 Jul 2024 10:56:27 +0000
+
 tr181-upnpdiscovery (0.6.6) unstable; urgency=medium
 
   * amx plugin should not run as root user

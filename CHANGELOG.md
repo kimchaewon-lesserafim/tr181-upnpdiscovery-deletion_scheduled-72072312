@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.7 - 2024-07-01(10:56:26 +0000)
+
+### Other
+
+- TR-181 Device.UPnP data model issues 19.03.2024
+
 ## Release v0.6.6 - 2024-06-25(07:37:40 +0000)
 
 ### Other
