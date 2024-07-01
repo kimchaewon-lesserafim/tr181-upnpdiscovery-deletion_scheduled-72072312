@@ -32,7 +32,7 @@
 }
 
 requires "UPnP.";
-requires "Users.User.[Alias=='tr181_app-user'].";
+requires "Users.User.";
 
 import "${name}.so" as "${name}";
 
