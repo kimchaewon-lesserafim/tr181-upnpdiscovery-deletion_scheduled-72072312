@@ -122,6 +122,7 @@ static int upnp_description_create_device_description(const char* location) {
     amxd_object_t* device_desc_obj = NULL;
 
     amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     device_desc_obj = amxd_dm_findf(get_dm(), "%s", UPNP_DESCRIPTION_DEVDESC_OBJ_PATH);
     when_null(device_desc_obj, exit);
     amxd_trans_select_object(&trans, device_desc_obj);
@@ -199,6 +200,7 @@ static int upnp_description_update_device(amxc_var_t* var, device_desc_t* data) 
     int rv = -1;
 
     amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     udn = (GET_CHAR(var, "UDN")) ? GET_CHAR(var, "UDN") : "";
     when_str_empty_trace(udn, exit, ERROR, "UDN is empty");
     device_obj = amxd_dm_findf(get_dm(), "UPnPDescription.DeviceInstance.[UDN=='%s'].", udn);
@@ -275,6 +277,7 @@ static int upnp_description_update_service(amxc_var_t* var) {
     amxd_object_t* service_obj = NULL;
 
     amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     when_str_empty_trace(amxc_string_get(&_parent_device, 0), exit, ERROR, "Service found but no parent device");
     when_str_empty_trace(GET_CHAR(var, "ServiceId"), exit, ERROR, "Service found but no ServiceId in XML");
     service_obj = amxd_dm_findf(get_dm(), "UPnPDescription.ServiceInstance.[ParentDevice=='%s' && ServiceId=='%s'].", amxc_string_get(&_parent_device, 0), GET_CHAR(var, "ServiceId"));

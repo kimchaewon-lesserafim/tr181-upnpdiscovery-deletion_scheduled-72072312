@@ -243,6 +243,7 @@ static int upnp_disc_add_item_to_dm(const amxc_var_t* data) {
     int rv = -1;
 
     amxd_trans_new(&trans);
+    rv = amxd_trans_set_attr(trans, amxd_tattr_change_ro, true);
     switch(type) {
     case UPNP_DISCOVERY_TYPE_ROOTDEVICE:
         item_list = amxd_dm_findf(get_dm(), UPNP_DISCOVERY_ROOTDEVICE_OBJ_PATH);

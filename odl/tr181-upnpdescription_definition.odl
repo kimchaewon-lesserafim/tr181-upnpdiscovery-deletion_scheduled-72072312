@@ -13,7 +13,7 @@
             At most one entry in this table can exist with a given value for URLBase.
             @version 2.6
         */
-        %persistent object DeviceDescription[] {
+        %persistent %read-only object DeviceDescription[] {
             counted with DeviceDescriptionNumberOfEntries;
 
             /**
@@ -21,7 +21,7 @@
                 Note: the URLBase element is not recommended by [UPnP-DAv1] and is not permitted by [UPnP-DAv11], so the value of URLBase will usually be the URL from which the device description was retrieved.
                 @version 2.6
             */
-            %persistent string URLBase {
+            %persistent %unique %key string URLBase {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -31,7 +31,7 @@
                     \d+\.\d+
                 @version 2.6
             */
-            %persistent string SpecVersion {
+            %persistent %read-only string SpecVersion {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -40,7 +40,7 @@
  	            Comma-separated list (maximum number of characters 1024) of strings (maximum number of characters 256). Each list item MUST be the Path Name of the Host table entries associated with the root device from which the device description was retrieved. If the referenced object is deleted, the corresponding item MUST be removed from the list.
                 @version 2.6
             */
-            %persistent csv_string Host = "";
+            %persistent %read-only csv_string Host = "";
         }
 
         /**
@@ -48,7 +48,7 @@
             At most one entry in this table can exist with a given value for UDN.
             @version 2.12
         */
-        %persistent object DeviceInstance[] {
+        %persistent %read-only object DeviceInstance[] {
             counted with DeviceInstanceNumberOfEntries;
 
             /**
@@ -63,7 +63,7 @@
                 If the referenced object is deleted, the parameter value MUST be set to an empty string.
                 @version 2.6
             */
-            %persistent string ParentDevice {
+            %persistent %read-only string ParentDevice {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -73,7 +73,7 @@
                 This DiscoveryDevice value can be an empty string because the referenced object has been deleted or the CPE was unable to retrieve the Description Document due to some out-of-band error. The determination to delete this DeviceInstance or use an empty string is implementation specific.
                 @version 2.6
             */
-            %persistent string DiscoveryDevice {
+            %persistent %read-only string DiscoveryDevice {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -82,7 +82,7 @@
                 The value of the UPnP deviceType element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string DeviceType {
+            %persistent %read-only string DeviceType {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -91,7 +91,7 @@
                 The value of the UPnP friendlyName element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string FriendlyName {
+            %persistent %read-only string FriendlyName {
                 default "";
                 on action validate call check_maximum_length 128;
             }
@@ -102,13 +102,13 @@
                 Note: DeviceCategory is different from DeviceType and is included here for the purpose of HTIP usage.
                 @version 2.6
             */
-            %persistent csv_string DeviceCategory = "";
+            %persistent %read-only csv_string DeviceCategory = "";
 
             /**
                 The value of the UPnP manufacturer element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string Manufacturer {
+            %persistent %read-only string Manufacturer {
                 default "";
                 on action validate call check_maximum_length 128;
             }
@@ -120,7 +120,7 @@
                 Note: It is assumed that the htip:X_ManufacturerOUI element is used for HTIP (Home-network Topology Identifying Protocol) [JJ-300.00] and [G.9973].
                 @version 2.6
             */
-            %persistent string ManufacturerOUI {
+            %persistent %read-only string ManufacturerOUI {
                 default "";
                 on action validate call check_maximum_length 6;
             }
@@ -129,7 +129,7 @@
                 [URL] The value of the UPnP manufacturerURL element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string ManufacturerURL {
+            %persistent %read-only string ManufacturerURL {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -138,7 +138,7 @@
                 The value of the UPnP modelDescription element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string ModelDescription {
+            %persistent %read-only string ModelDescription {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -147,7 +147,7 @@
                 The value of the UPnP modelName element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string ModelName {
+            %persistent %read-only string ModelName {
                 default "";
                 on action validate call check_maximum_length 64;
             }
@@ -156,7 +156,7 @@
                 The value of the UPnP modelNumber element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string ModelNumber {
+            %persistent %read-only string ModelNumber {
                 default "";
                 on action validate call check_maximum_length 64;
             }
@@ -165,7 +165,7 @@
                 [URL] The value of the UPnP modelURL element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string ModelURL {
+            %persistent %read-only string ModelURL {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -174,7 +174,7 @@
                 The value of the UPnP serialNumber element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string SerialNumber {
+            %persistent %read-only string SerialNumber {
                 default "";
                 on action validate call check_maximum_length 128;
             }
@@ -183,7 +183,7 @@
                 The value of the UPnP UPC element in the Device Description Document for this DeviceInstance, or an empty string if this value is not provided by the device.
                 @version 2.6
             */
-            %persistent string UPC {
+            %persistent %read-only string UPC {
                 default "";
                 on action validate call check_maximum_length 12;
             }
@@ -194,7 +194,7 @@
                 If the presentationURL is not provided by the device then this value MUST be an empty string.
                 @version 2.6
             */
-            %persistent string PresentationURL {
+            %persistent %read-only string PresentationURL {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -204,7 +204,7 @@
                 This paramter is used in gmap to link root upnp devices to the correct network device.
                 @version 2.6
             */
-            %protected string IPAddress {
+            %protected %read-only string IPAddress {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -215,14 +215,14 @@
             At most one entry in this table can exist with the same values for both ParentDevice and ServiceId.
             @version 2.6
         */
-        %persistent object ServiceInstance[] {
+        %persistent %read-only object ServiceInstance[] {
             counted with ServiceInstanceNumberOfEntries;
 
             /**
                 The value MUST be the Path Name of a DeviceInstance table entry. If the referenced object is deleted, the parameter value MUST be set to an empty string.
                 @version 2.6
             */
-            %persistent %key string ParentDevice {
+            %persistent %key %read-only string ParentDevice {
                 on action validate call check_maximum_length 256;
             }
 
@@ -231,7 +231,7 @@
                 If the UPnP serviceId is not provided by the UPnP service, this ServiceInstance MUST be deleted.
                 @version 2.6
             */
-            %persistent %key string ServiceId {
+            %persistent %key %read-only string ServiceId {
                 on action validate call check_maximum_length 256;
             }
 
@@ -240,7 +240,7 @@
                 This ServiceDiscovery value can be an empty string because the referenced object has been deleted or the CPE was unable to retrieve the Description Document due to some out-of-band error. The determination to delete this ServiceInstance or use an empty string is implementation specific.
                 @version 2.6
             */
-            %persistent string ServiceDiscovery {
+            %persistent %read-only string ServiceDiscovery {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -249,7 +249,7 @@
                 The value of the UPnP serviceType element in the Device Description Document for this ServiceInstance, or an empty string if this value is not provided by the service.
                 @version 2.6
             */
-            %persistent string ServiceType {
+            %persistent %read-only string ServiceType {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -260,7 +260,7 @@
                 If the SCPDURL is not provided by the device then this value MUST be an empty string.
                 @version 2.6
             */
-            %persistent string SCPDURL {
+            %persistent %read-only string SCPDURL {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -271,7 +271,7 @@
                 If the controlURL is not provided by the device then this value MUST be an empty string
                 @version 2.6
             */
-            %persistent string ControlURL {
+            %persistent %read-only string ControlURL {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -282,7 +282,7 @@
                 If the eventSubURL is not provided by the device then this value MUST be an empty string
                 @version 2.6
             */
-            %persistent string EventSubURL {
+            %persistent %read-only string EventSubURL {
                 default "";
                 on action validate call check_maximum_length 2048;
             }

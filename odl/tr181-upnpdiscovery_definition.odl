@@ -11,7 +11,7 @@
             At most one entry in this table can exist with a given value for UUID.
             @version 2.0
         */
-        object RootDevice[] {
+        %read-only object RootDevice[] {
             counted with RootDeviceNumberOfEntries;
             on action destroy call dm_discovery_item_destroyed;
 
@@ -35,7 +35,7 @@
                     [0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}
                 @version 2.0
             */
-            %unique %key string UUID {
+            %unique %unique %key string UUID {
                 on action validate call check_maximum_length 36;
             }
 
@@ -47,7 +47,7 @@
                     uuid:device-UUID (for root device UUID)
                 @version 2.0
             */
-            string USN {
+            %read-only string USN {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -56,13 +56,13 @@
  	            The UPnP root device lease time in seconds, extracted from the CACHE-CONTROL header.
                 @version 2.0
             */
-            uint32 LeaseTime = 0;
+            %read-only uint32 LeaseTime = 0;
 
             /**
                 The value of the LOCATION header for this UPnP root device, which is the [URL] of the root device's DDD (Device Description Document).
                 @version 2.0
             */
-            string Location {
+            %read-only string Location {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -73,7 +73,7 @@
                 where UPnP is a literal string, udaversion is the version of the UPnP Device Architecture.
                 @version 2.0
             */
-            string Server {
+            %read-only string Server {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -83,13 +83,13 @@
                 As such entries are added to or removed from the Host tables, the value of this parameter MUST be updated accordingly.
                 @version 2.0
             */
-            csv_string Host = "";
+            %read-only csv_string Host = "";
 
             /**
                 The date and time at which the last advertisement from this RootDevice was received.
                 @version 2.6
             */
-            datetime LastUpdate;
+            %read-only datetime LastUpdate;
 
         }
         /**
@@ -97,7 +97,7 @@
             At most one entry in this table can exist with a given value for UUID.
             @version 2.12
         */
-        object Device[] {
+        %read-only object Device[] {
             counted with DeviceNumberOfEntries;
             on action destroy call dm_discovery_item_destroyed;
 
@@ -109,7 +109,7 @@
                 The ability to list inactive UPnP embedded devices is OPTIONAL. The length of time an inactive device remains listed in this table is a local matter to the CPE.
                 @version 2.0
             */
-            string Status {
+            %read-only string Status {
                 default "LeaseActive";
                 on action validate call check_enum
                     ["LeaseActive", "LeaseExpired", "ByebyeReceived"];
@@ -132,7 +132,7 @@
                     uuid:device-UUID
                 @version 2.0
             */
-            string USN {
+            %read-only string USN {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -141,13 +141,13 @@
  	            The UPnP embedded device lease time in seconds, extracted from the CACHE-CONTROL header.
                 @version 2.0
             */
-            uint32 LeaseTime = 0;
+            %read-only uint32 LeaseTime = 0;
 
             /**
                  	The value of the LOCATION header for this UPnP embedded device, which is the [URL] of the root device's DDD (Device Description Document).
                 @version 2.0
             */
-            string Location {
+            %read-only string Location {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -158,7 +158,7 @@
                 where UPnP is a literal string, udaversion is the version of the UPnP Device Architecture.
                 @version 2.0
             */
-            string Server {
+            %read-only string Server {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -168,13 +168,13 @@
                 As such entries are added to or removed from the Host tables, the value of this parameter MUST be updated accordingly.
                 @version 2.0
             */
-            csv_string Host = "";
+            %read-only csv_string Host = "";
 
             /**
                 The date and time at which the last advertisement from this Device was received.
                 @version 2.6
             */
-            datetime LastUpdate;
+            %read-only datetime LastUpdate;
         }
 
         /**
@@ -182,7 +182,7 @@
             At most one entry in this table can exist with a given value for USN.
             @version 2.12
         */
-        object Service[] {
+        %read-only object Service[] {
             counted with ServiceNumberOfEntries;
             on action destroy call dm_discovery_item_destroyed;
 
@@ -194,7 +194,7 @@
                 The ability to list inactive UPnP embedded devices is OPTIONAL. The length of time an inactive device remains listed in this table is a local matter to the CPE.
                 @version 2.0
             */
-            string Status {
+            %read-only string Status {
                 default "LeaseActive";
                 on action validate call check_enum
                     ["LeaseActive", "LeaseExpired", "ByebyeReceived"];
@@ -213,13 +213,13 @@
  	            The UPnP embedded device lease time in seconds, extracted from the CACHE-CONTROL header.
                 @version 2.0
             */
-            uint32 LeaseTime = 0;
+            %read-only uint32 LeaseTime = 0;
 
             /**
                  	The value of the LOCATION header for this UPnP embedded device, which is the [URL] of the root device's DDD (Device Description Document).
                 @version 2.0
             */
-            string Location {
+            %read-only string Location {
                 default "";
                 on action validate call check_maximum_length 2048;
             }
@@ -230,7 +230,7 @@
                 where UPnP is a literal string, udaversion is the version of the UPnP Device Architecture.
                 @version 2.0
             */
-            string Server {
+            %read-only string Server {
                 default "";
                 on action validate call check_maximum_length 256;
             }
@@ -240,13 +240,13 @@
                 As such entries are added to or removed from the Host tables, the value of this parameter MUST be updated accordingly.
                 @version 2.0
             */
-            csv_string Host = "";
+            %read-only csv_string Host = "";
 
             /**
                 The date and time at which the last advertisement from this Device was received.
                 @version 2.6
             */
-            datetime LastUpdate = "9999-12-31T23:59:59Z";
+            %read-only datetime LastUpdate = "9999-12-31T23:59:59Z";
 
             /**
                 The value MUST be the Path Name of the RootDevice or Device table entries that embeds this Service.
@@ -254,7 +254,7 @@
                 This parameter is populated by extracting the "device-UUID" from the service's USN and matching the value against the root device or embedded device UUID value.
                 @version 2.6
             */
-            string ParentDevice {
+            %read-only string ParentDevice {
                 default "";
                 on action validate call check_maximum_length 256;
             }
