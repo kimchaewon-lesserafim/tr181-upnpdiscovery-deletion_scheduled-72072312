@@ -222,7 +222,7 @@
                 The value MUST be the Path Name of a DeviceInstance table entry. If the referenced object is deleted, the parameter value MUST be set to an empty string.
                 @version 2.6
             */
-            %persistent %key %read-only string ParentDevice {
+            %persistent %key string ParentDevice {
                 on action validate call check_maximum_length 256;
             }
 
@@ -231,7 +231,7 @@
                 If the UPnP serviceId is not provided by the UPnP service, this ServiceInstance MUST be deleted.
                 @version 2.6
             */
-            %persistent %key %read-only string ServiceId {
+            %persistent %key string ServiceId {
                 on action validate call check_maximum_length 256;
             }
 
