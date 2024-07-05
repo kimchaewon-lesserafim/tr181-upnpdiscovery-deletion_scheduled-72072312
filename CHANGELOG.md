@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.8 - 2024-07-05(10:02:06 +0000)
+
+### Other
+
+- TR181: UPnP illegal AMX key syntax
+
 ## Release v0.6.7 - 2024-07-01(10:56:26 +0000)
 
 ### Other
