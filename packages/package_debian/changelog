@@ -1,3 +1,8 @@
+tr181-upnpdiscovery (0.6.9) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 08 Jul 2024 08:02:26 +0000
+
 tr181-upnpdiscovery (0.6.8) unstable; urgency=medium
 
   * TR181: UPnP illegal AMX key syntax
