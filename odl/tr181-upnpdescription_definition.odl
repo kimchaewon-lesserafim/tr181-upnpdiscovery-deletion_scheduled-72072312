@@ -52,6 +52,21 @@
             counted with DeviceInstanceNumberOfEntries;
 
             /**
+                An add rpc meant ONLY for testing purposes.
+                These rpc's make it possible to create a specific device instance from the data bus.
+                @values contains an htable with the values to fill in the new instance.
+                        It is mandatory to include a value for 'ParentDevice'.
+                        It is mandatory to include the parameter IPAddress, but this can have an empty value.
+            */
+            %template %protected bool addDeviceInstance(%mandatory htable values);
+            /**
+                A delete rpc meant ONLY for testing purposes.
+                These rpc's make it possible to delete a specific service instance from the data bus.
+                @index specifies which instance should be deleted
+            */
+            %template %protected bool deleteDeviceInstance(%mandatory uint32 index);
+
+            /**
                 [UUID] Unique Device Name of this device represented as a UUID for the device.
                 This value is extracted from the UDN element in the Device Description Document with the leading uuid: removed.
                 @version 2.6
@@ -217,6 +232,20 @@
         */
         %persistent %read-only object ServiceInstance[] {
             counted with ServiceInstanceNumberOfEntries;
+
+            /**
+                An add rpc meant ONLY for testing purposes.
+                These rpc's make it possible to create a specific service instance from the data bus.
+                @values contains an htable with the values to fill in the new instance.
+                        It is mandatory to include a value for 'ParentDevice'
+            */
+            %template %protected bool addServiceInstance(%mandatory htable values);
+            /**
+                A delete rpc meant ONLY for testing purposes.
+                These rpc's make it possible to delete a specific service instance from the data bus.
+                @index specifies which instance should be deleted
+            */
+            %template %protected bool deleteServiceInstance(%mandatory uint32 index);
 
             /**
                 The value MUST be the Path Name of a DeviceInstance table entry. If the referenced object is deleted, the parameter value MUST be set to an empty string.

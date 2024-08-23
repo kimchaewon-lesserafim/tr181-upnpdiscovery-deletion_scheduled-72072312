@@ -88,10 +88,30 @@ int upnp_description_update_device_discovery(amxd_object_t* service);
 void upnp_description_extract_ipaddress(device_desc_t* data);
 amxd_object_t* upnp_description_get_device_description(const char* location);
 int parse_xmlnode(IXML_Node* node, device_desc_t* data);
+void set_parent(const char* parent);
+int upnp_description_update_device(amxc_var_t* var, device_desc_t* data);
+int upnp_description_update_service(amxc_var_t* var);
 
 void _upnp_description_object_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 void _upnp_description_service_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 void _upnp_description_device_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+
+amxd_status_t _addDeviceInstance(amxd_object_t* object,
+                                 amxd_function_t* func,
+                                 amxc_var_t* args,
+                                 amxc_var_t* ret);
+amxd_status_t _addServiceInstance(amxd_object_t* object,
+                                  amxd_function_t* func,
+                                  amxc_var_t* args,
+                                  amxc_var_t* ret);
+amxd_status_t _deleteDeviceInstance(amxd_object_t* object,
+                                    amxd_function_t* func,
+                                    amxc_var_t* args,
+                                    amxc_var_t* ret);
+amxd_status_t _deleteServiceInstance(amxd_object_t* object,
+                                     amxd_function_t* func,
+                                     amxc_var_t* args,
+                                     amxc_var_t* ret);
 
 #ifdef __cplusplus
 }

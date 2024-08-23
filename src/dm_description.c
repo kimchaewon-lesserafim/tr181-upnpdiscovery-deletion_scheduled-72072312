@@ -59,8 +59,10 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#define _GNU_SOURCE
 
 #include <upnp/upnp.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <debug/sahtrace.h>
@@ -109,4 +111,99 @@ void _upnp_description_device_added(UNUSED const char* const sig_name,
     upnp_description_update_device_discovery(device);
 exit:
     return;
+}
+
+amxd_status_t _addDeviceInstance(UNUSED amxd_object_t* object,
+                                 UNUSED amxd_function_t* func,
+                                 amxc_var_t* args,
+                                 amxc_var_t* ret) {
+    amxc_var_t* values = amxc_var_get_key(args, "values", AMXC_VAR_FLAG_DEFAULT);
+    const char* parent = GETP_CHAR(args, "values.ParentDevice");
+    device_desc_t desc;
+
+    amxc_var_set(bool, ret, false);
+
+    // values can not be NULL, but only UDN needs to be filled in
+    when_null(values, exit);
+    // parent can be empty, but not NULL
+    when_null(parent, exit)
+    when_str_empty_trace(GET_CHAR(values, "UDN"), exit, ERROR, "UDN was not filled in");
+
+    set_parent(parent);
+    desc.ip_address = (char*) GET_CHAR(values, "IPAddress");
+    upnp_description_update_device(values, &desc);
+
+    amxc_var_set(bool, ret, true);
+
+exit:
+    return amxd_status_ok;
+}
+
+amxd_status_t _addServiceInstance(UNUSED amxd_object_t* object,
+                                  UNUSED amxd_function_t* func,
+                                  amxc_var_t* args,
+                                  amxc_var_t* ret) {
+    amxc_var_t* values = amxc_var_get_key(args, "values", AMXC_VAR_FLAG_DEFAULT);
+    const char* parent = GETP_CHAR(args, "values.ParentDevice");
+
+    amxc_var_set(bool, ret, false);
+
+    // values can not be NULL, but only UDN needs to be filled in
+    when_null(values, exit);
+    // parent can be empty, but not NULL
+    when_null(parent, exit);
+
+    set_parent(parent);
+    upnp_description_update_service(values);
+
+    amxc_var_set(bool, ret, true);
+
+exit:
+    return amxd_status_ok;
+}
+
+amxd_status_t _deleteDeviceInstance(amxd_object_t* object,
+                                    UNUSED amxd_function_t* func,
+                                    amxc_var_t* args,
+                                    amxc_var_t* ret) {
+    const uint32_t index = GET_UINT32(args, "index");
+    amxd_trans_t transaction;
+
+    amxc_var_set(bool, ret, false);
+    when_true((index == 0), exit);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, object);
+    amxd_trans_set_attr(&transaction, amxd_tattr_change_ro, true);
+    amxd_trans_del_inst(&transaction, index, NULL);
+    amxd_trans_apply(&transaction, get_dm());
+
+    amxd_trans_clean(&transaction);
+
+    amxc_var_set(bool, ret, true);
+exit:
+    return amxd_status_ok;
+}
+
+amxd_status_t _deleteServiceInstance(amxd_object_t* object,
+                                     UNUSED amxd_function_t* func,
+                                     amxc_var_t* args,
+                                     amxc_var_t* ret) {
+    const uint32_t index = GET_UINT32(args, "index");
+    amxd_trans_t transaction;
+
+    amxc_var_set(bool, ret, false);
+    when_true((index == 0), exit);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, object);
+    amxd_trans_set_attr(&transaction, amxd_tattr_change_ro, true);
+    amxd_trans_del_inst(&transaction, index, NULL);
+    amxd_trans_apply(&transaction, get_dm());
+
+    amxd_trans_clean(&transaction);
+
+    amxc_var_set(bool, ret, true);
+exit:
+    return amxd_status_ok;
 }
