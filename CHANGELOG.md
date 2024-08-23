@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2024-08-23(12:19:33 +0000)
+
+### Other
+
+- [upnp][description] include an add/remove rpc for UPnPDescription.DeviceInstance/ServiceInstance
+
 ## Release v0.6.10 - 2024-07-29(06:10:39 +0000)
 
 ### Other
