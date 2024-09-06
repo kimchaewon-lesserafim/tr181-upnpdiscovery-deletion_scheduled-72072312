@@ -178,10 +178,10 @@ static void upnp_description_device_to_amxc_var(IXML_Node* device, amxc_var_t* v
                 continue;
             }
             if(strcmp(device->nodeName, _translate_device[i].xml_mnemo) == 0) {
-                if((strcmp(device->nodeName, "UDN") == 0) && (strlen(device->firstChild->nodeValue) > strlen(UUID_LABEL))) {
-                    amxc_var_add_key(cstring_t, var, _translate_device[i].dm_mnemo, device->firstChild->nodeValue + strlen(UUID_LABEL));
+                if((strcmp(device->nodeName, "UDN") == 0) && (strlen(ixmlNode_getNodeValue(ixmlNode_getFirstChild(device))) > strlen(UUID_LABEL))) {
+                    amxc_var_add_key(cstring_t, var, _translate_device[i].dm_mnemo, ixmlNode_getNodeValue(ixmlNode_getFirstChild(device)) + strlen(UUID_LABEL));
                 } else {
-                    amxc_var_add_key(cstring_t, var, _translate_device[i].dm_mnemo, device->firstChild->nodeValue);
+                    amxc_var_add_key(cstring_t, var, _translate_device[i].dm_mnemo, ixmlNode_getNodeValue(ixmlNode_getFirstChild(device)));
                 }
                 break;
             } else if(strcmp(device->nodeName, "deviceList") == 0) {
