@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.1 - 2024-09-06(13:07:42 +0000)
+
+### Other
+
+- - fix crash caused by a self-closing xml tag (no value)
+
 ## Release v0.7.0 - 2024-08-23(12:19:33 +0000)
 
 ### Other

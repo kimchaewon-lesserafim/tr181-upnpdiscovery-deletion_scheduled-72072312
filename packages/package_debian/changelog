@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.7.1) unstable; urgency=medium
+
+  * - fix crash caused by a self-closing xml tag (no value)
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 06 Sep 2024 13:07:42 +0000
+
 tr181-upnpdiscovery (0.7.0) unstable; urgency=medium
 
   * [upnp][description] include an add/remove rpc for UPnPDescription.DeviceInstance/ServiceInstance
