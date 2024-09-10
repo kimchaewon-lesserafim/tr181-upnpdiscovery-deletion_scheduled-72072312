@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.7.2) unstable; urgency=medium
+
+  * [AppArmor] Create AppAmor profile for plugins
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Sep 2024 07:12:30 +0000
+
 tr181-upnpdiscovery (0.7.1) unstable; urgency=medium
 
   * - fix crash caused by a self-closing xml tag (no value)
