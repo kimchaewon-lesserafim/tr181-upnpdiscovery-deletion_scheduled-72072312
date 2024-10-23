@@ -157,9 +157,9 @@ static int upnp_description_parse_devicedescription(IXML_Node* node, device_desc
     amxc_var_init(&param);
     for(; node; node = node->nextSibling) {
         if(strcmp(node->nodeName, "major") == 0) {
-            major = atoi(node->firstChild->nodeValue);
+            major = atoi(ixmlNode_getNodeValue(ixmlNode_getFirstChild(node)));
         } else if(strcmp(node->nodeName, "minor") == 0) {
-            minor = atoi(node->firstChild->nodeValue);
+            minor = atoi(ixmlNode_getNodeValue(ixmlNode_getFirstChild(node)));
         }
     }
     amxc_string_setf(&spec_ver_str, "%d.%d", major, minor);
@@ -206,10 +206,10 @@ static int upnp_description_parse_device(IXML_Node* node, UNUSED device_desc_t* 
     upnp_description_device_to_amxc_var(node, &var, &device_list, &service_list);
     upnp_description_update_device(&var, data);
     if(service_list != NULL) {
-        parse_xmlnode(service_list->firstChild, data);
+        parse_xmlnode(ixmlNode_getFirstChild(service_list), data);
     }
     if(device_list != NULL) {
-        parse_xmlnode(device_list->firstChild, data);
+        parse_xmlnode(ixmlNode_getFirstChild(device_list), data);
     }
     amxc_string_copy(&_parent_device, &old_parent);
     amxc_string_clean(&old_parent);
@@ -222,7 +222,7 @@ static void upnp_description_service_to_amxc_var(IXML_Node* service, amxc_var_t*
     for(; service != NULL; service = service->nextSibling) {
         for(uint32_t i = 0; i < _TRANSLATE_SERVICE_ARRAY_SIZE; ++i) {
             if(strcmp(service->nodeName, _translate_service[i].xml_mnemo) == 0) {
-                amxc_var_add_key(cstring_t, var, _translate_service[i].dm_mnemo, service->firstChild->nodeValue);
+                amxc_var_add_key(cstring_t, var, _translate_service[i].dm_mnemo, ixmlNode_getNodeValue(ixmlNode_getFirstChild(service)));
                 break;
             }
         }
@@ -246,12 +246,12 @@ int parse_xmlnode(IXML_Node* node, device_desc_t* data) {
         if(ixmlNode_hasChildNodes(node)) {
             for(i = 0; i < _NODE_FUNC_ARRAY_SIZE; ++i) {
                 if(strcmp(_node_func[i].mnemo, node->nodeName) == 0) {
-                    _node_func[i].func(node->firstChild, data);
+                    _node_func[i].func(ixmlNode_getFirstChild(node), data);
                     break;
                 }
             }
             if(i == _NODE_FUNC_ARRAY_SIZE) {
-                parse_xmlnode(node->firstChild, data);
+                parse_xmlnode(ixmlNode_getFirstChild(node), data);
             }
         }
     }
@@ -291,7 +291,7 @@ int upnp_description_update_from_location(const char* location) {
     upnp_description_extract_ipaddress(&data);
     data.device_desc = upnp_description_get_device_description(data.location);
     when_null(data.device_desc, exit);
-    parse_xmlnode(data.xmlDoc->n.firstChild, &data);
+    parse_xmlnode(ixmlNode_getFirstChild(&data.xmlDoc->n), &data);
     rv = 0;
 exit:
     amxc_string_clean(&_parent_device);
