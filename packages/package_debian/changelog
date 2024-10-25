@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.7.4) unstable; urgency=medium
+
+  * [gmap][mod-upnp] fill in server value
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 25 Oct 2024 12:13:51 +0000
+
 tr181-upnpdiscovery (0.7.3) unstable; urgency=medium
 
   * tr181-upnpdiscovery crash
