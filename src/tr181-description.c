@@ -327,20 +327,30 @@ int upnp_description_update_device_discovery(amxd_object_t* device) {
     const char* device_type = GET_CHAR(amxd_object_get_param_value(device, "DeviceType"), NULL);
     amxd_object_t* discovery_device_obj = amxd_dm_findf(get_dm(), UPNP_DISCOVERY_DEVICE_OBJ_PATH);
     amxc_string_t usp_path;
+    amxd_trans_t trans;
 
     amxc_string_init(&usp_path, 0);
+    amxd_trans_init(&trans);
+
     when_null(discovery_device_obj, exit);
     amxd_object_for_each(instance, it, discovery_device_obj) {
         amxd_object_t* device_obj = amxc_container_of(it, amxd_object_t, it);
 
         if(strstr(GET_CHAR(amxd_object_get_param_value(device_obj, "USN"), NULL), device_type)) {
+            amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+            amxd_trans_select_object(&trans, device);
+
             amxc_string_setf(&usp_path, "%s%d.", UPNP_DISCOVERY_DEVICE_USP_PATH, amxd_object_get_index(device_obj));
-            amxd_object_set_cstring_t(device, "DiscoveryDevice", amxc_string_get(&usp_path, 0));
+            amxd_trans_set_cstring_t(&trans, "DiscoveryDevice", amxc_string_get(&usp_path, 0));
+
+            rv = amxd_trans_apply(&trans, get_dm());
+            when_false_trace(rv == 0, exit, ERROR, "Couldn't set 'DiscoveryDevice' %d", rv);
         }
     }
     rv = 0;
 exit:
     amxc_string_clean(&usp_path);
+    amxd_trans_clean(&trans);
     return rv;
 }
 
