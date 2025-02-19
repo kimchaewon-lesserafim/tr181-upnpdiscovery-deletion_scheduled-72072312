@@ -74,12 +74,15 @@
 #include "tr181-discovery.h"
 
 #define ME "disc"
+#define BASE_RESTART_TIME 1000
+#define MAX_RESTART_TIME 32000
 
 int upnp_client_cb(Upnp_EventType type, const void* event, void* cookie);
 
 static UpnpDevice_Handle upnp_hnd;
 static bool upnp_initialized = false;
-
+static amxp_timer_t* restart_timer;
+static uint32_t restart_time = BASE_RESTART_TIME;
 
 static void upnp_fill_data_with_event(amxc_var_t* data, const UpnpDiscovery* event) {
     amxc_string_t usn;
@@ -307,6 +310,10 @@ static void upnp_disc_byebye(UNUSED const char* sig_name, UNUSED const amxc_var_
     }
 }
 
+static void upnp_discovery_restart(UNUSED amxp_timer_t* timer, UNUSED void* priv) {
+    upnp_discovery_start();
+}
+
 int upnp_discovery_init(void) {
     int rv = -1;
 
@@ -314,24 +321,34 @@ int upnp_discovery_init(void) {
     when_failed(amxp_sigmngr_add_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE), exit);
     when_failed(amxp_slot_connect(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO, NULL, upnp_disc_info, NULL), exit);
     when_failed(amxp_slot_connect(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE, NULL, upnp_disc_byebye, NULL), exit);
+    when_failed(amxp_timer_new(&restart_timer, upnp_discovery_restart, NULL), exit);
     rv = 0;
 exit:
     return rv;
 }
 
-int upnp_discovery_start(const char* intf) {
+int upnp_discovery_start(void) {
     int rv = -1;
+    const char* intf = get_lan_intf();
 
-    when_str_empty(intf, exit);
+    when_str_empty(intf, check_error);
     if(upnp_initialized) {
         upnp_discovery_stop();
     }
     rv = UpnpInit2(intf, 0);
-    when_failed_trace(rv, exit, ERROR, "Couldn't initialize libupnp: %d", rv);
+    when_failed_trace(rv, check_error, ERROR, "Couldn't initialize libupnp: %d", rv);
     upnp_initialized = true;
     when_failed_trace(UpnpRegisterClient(upnp_client_cb, NULL, &upnp_hnd), exit, ERROR, "Couldn't register the plugin as a upnp client");
     when_failed_trace(UpnpSearchAsync(upnp_hnd, 0, "ssdp:all", NULL), exit, ERROR, "Couldn't start ssdp device search");
     rv = 0;
+check_error:
+    if(rv != UPNP_E_SUCCESS) {
+        amxp_timer_start(restart_timer, restart_time);
+        SAH_TRACEZ_ERROR(ME, "Error while initializing libupnp (%d): retry in %dsec(s)...", rv, restart_time / 1000);
+        restart_time = ((restart_time >= MAX_RESTART_TIME) ? (MAX_RESTART_TIME) : (restart_time * 2));
+    } else {
+        restart_time = BASE_RESTART_TIME;
+    }
 exit:
     return rv;
 }
@@ -339,6 +356,7 @@ exit:
 int upnp_discovery_cleanup(void) {
     amxp_signal_t* sig;
 
+    amxp_timer_delete(&restart_timer);
     sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO);
     amxp_signal_delete(&sig);
     sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE);

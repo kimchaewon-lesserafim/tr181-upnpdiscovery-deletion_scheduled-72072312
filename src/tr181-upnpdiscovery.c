@@ -71,6 +71,7 @@
 #include "tr181-discovery.h"
 
 #define ME "upnpdiscovery"
+amxc_string_t lan_intf;
 
 typedef struct {
     amxd_dm_t* dm;
@@ -99,6 +100,10 @@ inline amxc_llist_t* get_lan_addrs(void) {
     return app.lan_addrs_list;
 }
 
+inline const char* get_lan_intf(void) {
+    return amxc_string_get(&lan_intf, 0);
+}
+
 static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
     int rv = -1;
 
@@ -108,6 +113,7 @@ static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
     amxc_llist_new(&app.lan_addrs_list);
 
     when_false_trace(netmodel_initialize(), exit, ERROR, "Failed to initialize libnetmodel!");
+    amxc_string_init(&lan_intf, 0);
     rv = upnp_discovery_init();
 exit:
     return rv;
@@ -128,6 +134,7 @@ static int cleanup(void) {
     app.dm = NULL;
     app.parser = NULL;
     amxc_llist_delete(&app.lan_addrs_list, clean_lan_range_it);
+    amxc_string_clean(&lan_intf);
     return 0;
 }
 
@@ -135,7 +142,8 @@ void lan_addr_changed(const char* sig_name, const amxc_var_t* data, UNUSED void*
     lan_range_t* range = NULL;
 
     if(GETP_ARG(data, "0.NetDevName")) {
-        upnp_discovery_start(GETP_CHAR(data, "0.NetDevName"));
+        amxc_string_setf(&lan_intf, "%s", GETP_CHAR(data, "0.NetDevName"));
+        upnp_discovery_start();
     }
     SAH_TRACEZ_INFO(ME, "lan_addr_changed signame: %s", sig_name);
     amxc_llist_clean(get_lan_addrs(), clean_lan_range_it);

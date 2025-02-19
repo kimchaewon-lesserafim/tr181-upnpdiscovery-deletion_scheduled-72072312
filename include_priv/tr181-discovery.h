@@ -118,7 +118,7 @@ typedef struct upnp_discovery_item_s {
 
 int upnp_discovery_init(void);
 int upnp_discovery_cleanup(void);
-int upnp_discovery_start(const char* intf);
+int upnp_discovery_start(void);
 void upnp_discovery_stop(void);
 upnp_discovery_item_t* upnp_discovery_item_new(void);
 void upnp_discovery_item_delete(amxd_object_t* object);
