@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.8.0) unstable; urgency=medium
+
+  * - [upnp][discovery] UPnP deviceInstances are not added after a reboot.
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 20 Feb 2025 19:34:45 +0000
+
 tr181-upnpdiscovery (0.7.4) unstable; urgency=medium
 
   * [gmap][mod-upnp] fill in server value

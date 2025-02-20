@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2025-02-20(19:34:45 +0000)
+
+### New
+
+- - [upnp][discovery] UPnP deviceInstances are not added after a reboot.
+
 ## Release v0.7.4 - 2024-10-25(12:13:51 +0000)
 
 ### Other
