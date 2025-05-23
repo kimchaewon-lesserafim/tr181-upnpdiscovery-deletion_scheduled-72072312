@@ -1,3 +1,9 @@
+tr181-upnpdiscovery (0.8.1) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 15:12:12 +0000
+
 tr181-upnpdiscovery (0.8.0) unstable; urgency=medium
 
   * - [upnp][discovery] UPnP deviceInstances are not added after a reboot.
