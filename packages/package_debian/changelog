@@ -1,3 +1,8 @@
+tr181-upnpdiscovery (0.9.0) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 29 Jul 2025 17:04:19 +0000
+
 tr181-upnpdiscovery (0.8.1) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
