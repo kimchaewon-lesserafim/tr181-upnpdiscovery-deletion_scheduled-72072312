@@ -70,6 +70,7 @@
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_object.h>
+#include <hosts/client.h>
 #include "tr181-upnpdiscovery.h"
 #include "tr181-discovery.h"
 
@@ -219,6 +220,7 @@ static amxd_object_t* upnp_disc_get_item(const amxc_var_t* data) {
 static int upnp_disc_fill_new_item_params(amxd_trans_t* trans, const amxc_var_t* data, upnp_discovery_type_e type) {
     int rv = -1;
     amxc_ts_t ts;
+    char ip[IP_V4_LEN];
     const char* tmp = NULL;
 
     amxc_ts_now(&ts);
@@ -234,6 +236,16 @@ static int upnp_disc_fill_new_item_params(amxd_trans_t* trans, const amxc_var_t*
     amxd_trans_set_value(cstring_t, trans, "Location", GET_CHAR(data, "location"));
     amxd_trans_set_value(cstring_t, trans, "Server", GET_CHAR(data, "os"));
     amxd_trans_set_amxc_ts_t(trans, "LastUpdate", &ts);
+
+    if(sscanf(GET_CHAR(data, "location"), "http://%49[^:]:%*s", ip) == 1) {
+        char* host = NULL;
+        get_host(ip, &host);
+        if(host != NULL) {
+            amxd_trans_set_value(cstring_t, trans, "Host", host);
+            free(host);
+        }
+    }
+
     rv = 0;
 exit:
     return rv;
@@ -317,6 +329,8 @@ static void upnp_discovery_restart(UNUSED amxp_timer_t* timer, UNUSED void* priv
 int upnp_discovery_init(void) {
     int rv = -1;
 
+    hosts_initialize();
+
     when_failed(amxp_sigmngr_add_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO), exit);
     when_failed(amxp_sigmngr_add_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE), exit);
     when_failed(amxp_slot_connect(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_INFO, NULL, upnp_disc_info, NULL), exit);
@@ -361,6 +375,9 @@ int upnp_discovery_cleanup(void) {
     amxp_signal_delete(&sig);
     sig = amxp_sigmngr_find_signal(&get_dm()->sigmngr, UPNP_SIGNAL_DISC_BYEBYE);
     amxp_signal_delete(&sig);
+
+    hosts_cleanup();
+
     return 0;
 }
 

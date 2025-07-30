@@ -59,6 +59,7 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <upnp/upnp.h>
 
 #include <stdlib.h>
 #include <stdio.h>

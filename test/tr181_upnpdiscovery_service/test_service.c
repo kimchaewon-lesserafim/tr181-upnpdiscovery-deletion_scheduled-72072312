@@ -186,7 +186,10 @@ int test_teardown(UNUSED void** state) {
 
 void test_add_discovery_service(UNUSED void** state) {
     amxc_var_t disc_info;
+    amxc_var_t notification;
     amxd_object_t* services_obj = amxd_dm_findf(dm, "%s", "UPnPDiscovery.Service.");
+    amxd_object_t* service = NULL;
+    char* host = NULL;
 
     amxc_var_init(&disc_info);
     assert_non_null(amxp_sigmngr_find_signal(&dm->sigmngr, UPNP_SIGNAL_DISC_INFO));
@@ -199,6 +202,20 @@ void test_add_discovery_service(UNUSED void** state) {
     handle_events();
     amxc_var_clean(&disc_info);
     assert_int_equal(amxd_object_get_instance_count(services_obj), 1);
+    service = upnp_disc_get_item_by_key(services_obj, "uuid:afce9342-5b6c-42fe-bdaf-07e65403c1ce::urn:microsoft.com:service:X_MS_MediaReceiverRegistrar:1", "USN");
+    assert_non_null(service);
+    host = amxd_object_get_value(cstring_t, service, "Host", NULL);
+    assert_string_equal(host, "Hosts.Host.2.");
+    free(host);
+
+    amxc_var_init(&notification);
+    amxc_var_set_type(&notification, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &notification, "notification", "dm:instance-removed");
+    trigger_open_hostquery_callback(&notification);
+    host = amxd_object_get_value(cstring_t, service, "Host", NULL);
+    assert_string_equal(host, "");
+    amxc_var_clean(&notification);
+    free(host);
 }
 
 void test_add_existing_discovery_service(UNUSED void** state) {

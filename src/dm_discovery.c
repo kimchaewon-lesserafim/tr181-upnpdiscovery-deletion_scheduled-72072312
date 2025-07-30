@@ -60,10 +60,18 @@
 **
 ****************************************************************************/
 
+#include <upnp/upnp.h>
 #include <string.h>
 #include <stdlib.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_action.h>
+#include <amxd/amxd_transaction.h>
+#include <amxd/amxd_object.h>
+#include <hosts/client.h>
 #include "tr181-upnpdiscovery.h"
 #include "tr181-discovery.h"
 #include "tr181-description.h"
@@ -268,6 +276,56 @@ exit:
     return;
 }
 
+static bool hostquery_is_host_deleted(const amxc_var_t* data) {
+    bool deleted = false;
+    const char* notification = NULL;
+
+    notification = GETP_CHAR(data, "notification");
+    when_null_trace(notification, exit, ERROR, "NULL");
+    deleted = (strcmp(notification, "dm:instance-removed") == 0);
+
+exit:
+    return deleted;
+}
+
+static int reset_host(const amxd_object_t* device) {
+    amxd_trans_t* trans = NULL;
+    int rv = -1;
+
+    when_failed_trace(amxd_trans_new(&trans), exit, ERROR, "amxd_trans_new failed");
+    when_failed_trace(amxd_trans_set_attr(trans, amxd_tattr_change_ro, true), clean, ERROR, "amxd_trans_set_attr failed");
+    when_failed_trace(amxd_trans_select_object(trans, device), clean, ERROR, "amxd_trans_select_object failed");
+    when_failed_trace(amxd_trans_set_value(cstring_t, trans, "Host", ""), clean, ERROR, "amxd_trans_set_value failed");
+
+    rv = amxd_trans_apply(trans, get_dm());
+
+clean:
+    amxd_trans_delete(&trans);
+exit:
+    return rv;
+}
+
+static void open_hostquery_cb(UNUSED const char* const sig_name,
+                              const amxc_var_t* const data,
+                              void* const priv) {
+    amxd_object_t* device = (amxd_object_t*) priv;
+
+    if(hostquery_is_host_deleted(data) == true) {
+        reset_host(device);
+    }
+    return;
+}
+
+static void upnp_discovery_host_subscription(amxd_object_t* obj) {
+    char ip[IP_V4_LEN];
+
+    if(sscanf(GET_CHAR(amxd_object_get_param_value(obj, "Location"), NULL), "http://%49[^:]:%*s", ip) == 1) {
+        open_hostquery(ip, open_hostquery_cb, (void*) obj);
+    }
+
+    return;
+}
+
 void _upnp_discovery_service_added(UNUSED const char* const sig_name,
                                    const amxc_var_t* const data,
                                    UNUSED void* const priv) {
@@ -277,6 +335,7 @@ void _upnp_discovery_service_added(UNUSED const char* const sig_name,
     SAH_TRACEZ_NOTICE(ME, "%s: UPnP Discovery service has been added", GET_CHAR(amxd_object_get_param_value(service, "USN"), NULL));
     upnp_discovery_service_added(service);
     upnp_discovery_check_description_service(service);
+    upnp_discovery_host_subscription(service);
 }
 
 void upnp_discovery_device_added(amxd_object_t* device) {
@@ -331,4 +390,5 @@ void _upnp_discovery_device_added(UNUSED const char* const sig_name,
     upnp_discovery_device_added(device);
     upnp_discovery_check_device_services(device);
     upnp_discovery_check_description_device(device);
+    upnp_discovery_host_subscription(device);
 }

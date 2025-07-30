@@ -77,6 +77,8 @@ extern "C" {
 #define UUID_LEN 36
 #define UUID_LABEL "uuid:"
 
+#define IP_V4_LEN 16
+
 #define UPNP_DISC_ERRCODE "error_code"
 #define UPNP_DISC_EXPIRES "expires"
 #define UPNP_DISC_DEVID "device_id"

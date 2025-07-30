@@ -225,8 +225,10 @@ void test_add_discovery_device_not_in_subnetlist(UNUSED void** state) {
 
 void test_add_discovery_device_in_subnetlist(UNUSED void** state) {
     amxc_var_t disc_info;
+    amxc_var_t notification;
     amxd_object_t* devices_obj = amxd_dm_findf(dm, "%s", "UPnPDiscovery.Device.");
     amxd_object_t* device;
+    char* host = NULL;
 
     assert_non_null(devices_obj);
     amxc_var_init(&disc_info);
@@ -243,6 +245,18 @@ void test_add_discovery_device_in_subnetlist(UNUSED void** state) {
     device = upnp_disc_get_item_by_key(devices_obj, "afce9342-5b6c-42fe-bdaf-07e65403c1ce", "UUID");
     assert_non_null(device);
     assert_true(amxp_timer_remaining_time(((upnp_discovery_item_t*) device->priv)->lease) <= 1800 * 1000);
+    host = amxd_object_get_value(cstring_t, device, "Host", NULL);
+    assert_string_equal(host, "Hosts.Host.2.");
+    free(host);
+
+    amxc_var_init(&notification);
+    amxc_var_set_type(&notification, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &notification, "notification", "dm:instance-removed");
+    trigger_open_hostquery_callback(&notification);
+    host = amxd_object_get_value(cstring_t, device, "Host", NULL);
+    assert_string_equal(host, "");
+    amxc_var_clean(&notification);
+    free(host);
 }
 
 void test_add_existing_discovery_device(UNUSED void** state) {

@@ -78,6 +78,12 @@ int test_register_dummy_be(void);
 int test_unregister_dummy_be(void);
 void connection_read(UNUSED int fd, UNUSED void* priv);
 
+bool __wrap_hosts_initialize(void);
+void __wrap_hosts_cleanup(void);
+void __wrap_get_host(const char* ip_address, char** find_host);
+int __wrap_open_hostquery(const char* ip_address, amxp_slot_fn_t cb, void* userdata);
+void trigger_open_hostquery_callback(amxc_var_t* data);
+
 void test_init_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser);
 void test_clean_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser);
 

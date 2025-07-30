@@ -66,7 +66,6 @@
 extern "C" {
 #endif
 
-#include <upnp/upnp.h>
 #include <amxp/amxp.h>
 #include <amxc/amxc.h>
 #include <amxd/amxd_object.h>

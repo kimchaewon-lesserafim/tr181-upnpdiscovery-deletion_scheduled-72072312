@@ -19,4 +19,4 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -Wl,--copy-dt-needed-entries -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxb -lamxc -lamxd -lamxo -lamxp -lamxm -ldl -lsahtrace -lnetmodel -lpthread -levent -lupnp -lipat
+		   -lamxb -lamxc -lamxd -lamxo -lamxp -lamxm -ldl -lsahtrace -lnetmodel -lpthread -levent -lupnp -lipat -ltr181-hosts
